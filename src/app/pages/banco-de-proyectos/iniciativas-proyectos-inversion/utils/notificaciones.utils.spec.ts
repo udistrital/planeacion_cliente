@@ -43,6 +43,19 @@ describe('notificaciones.utils', () => {
     });
   });
 
+  it('el correo no lleva los caracteres que notificacion_mid daña; las tildes y las demás comillas quedan igual', () => {
+    const datos = datosDeCorreo(
+      cambio('RCH_IPI', { nombre: 'SEDE "BOSA" & «ÑANDÚ»', motivo: 'Falta:\n\n\tel <anexo>\\plano\u00a0dos\u200b\u00ad.' }),
+      'Investigación & "Extensión"',
+    );
+    expect(datos).toEqual({
+      NOMBRE_INICIATIVA: `SEDE 'BOSA' y «ÑANDÚ»`,
+      NOMBRE_UNIDAD: `Investigación y 'Extensión'`,
+      MOTIVO: 'Falta: el ‹anexo›/plano dos.',
+    });
+    expect(JSON.stringify(datos)).not.toContain('\\');
+  });
+
   it('con correo de pruebas va solo a él; sin él, a los destinatarios desplegado y a nadie en local', () => {
     const destinatarios = ['jefe@udistrital.edu.co', 'asistente@udistrital.edu.co'];
     expect(correosDestino(destinatarios, ' pruebas@correo.com ', true)).toEqual(['pruebas@correo.com']);

@@ -31,12 +31,29 @@ export function mensajeDeNotificacion(cambio: CambioDeEstado, nombreUnidad: stri
     .replace('[MOTIVO]', (cambio.motivo || '').trim());
 }
 
+/**
+ * Texto sin los caracteres que dañan el correo. notificacion_mid borra las barras invertidas de los
+ * datos ya convertidos a JSON: con comillas rectas el correo no sale, y los demás que el JSON o Go
+ * escriben con barra (&, <, >, saltos de línea, espacios duros, invisibles) llegan como «u0026» o «n».
+ */
+function textoDeCorreo(texto?: string): string {
+  return (texto || '')
+    .replace(/"/g, `'`)
+    .replace(/&/g, 'y')
+    .replace(/</g, '‹')
+    .replace(/>/g, '›')
+    .replace(/\\/g, '/')
+    .replace(/\s+/g, ' ')
+    .replace(/\p{C}/gu, '')
+    .trim();
+}
+
 /** Datos con los que SES llena la plantilla de correo. */
 export function datosDeCorreo(cambio: CambioDeEstado, nombreUnidad: string): { [campo: string]: string } {
   return {
-    NOMBRE_INICIATIVA: cambio.nombre,
-    NOMBRE_UNIDAD: nombreUnidad || 'la unidad',
-    MOTIVO: (cambio.motivo || '').trim(),
+    NOMBRE_INICIATIVA: textoDeCorreo(cambio.nombre),
+    NOMBRE_UNIDAD: textoDeCorreo(nombreUnidad) || 'la unidad',
+    MOTIVO: textoDeCorreo(cambio.motivo),
   };
 }
 

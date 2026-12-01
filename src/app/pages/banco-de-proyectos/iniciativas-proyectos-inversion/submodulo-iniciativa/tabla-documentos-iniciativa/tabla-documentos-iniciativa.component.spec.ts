@@ -4,6 +4,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
@@ -70,7 +71,7 @@ describe('TablaDocumentosIniciativaComponent (Anexos en una sola tabla)', () => 
       ],
       imports: [
         FormsModule, ReactiveFormsModule, TextFieldModule, NoopAnimationsModule, MatIconModule, MatButtonModule,
-        MatTooltipModule, MatAutocompleteModule, MatCheckboxModule,
+        MatTooltipModule, MatAutocompleteModule, MatCheckboxModule, MatDialogModule,
       ],
       providers: [
         { provide: IniciativaService, useValue: { catalogo: () => of([]) } },
