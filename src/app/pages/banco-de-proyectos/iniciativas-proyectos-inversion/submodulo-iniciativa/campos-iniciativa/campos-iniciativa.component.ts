@@ -1,5 +1,6 @@
 import { coerceBooleanProperty } from '@angular/cdk/coercion';
-import { Component, HostBinding, Input } from '@angular/core';
+import { Component, HostBinding, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { IniciativaService } from '../../iniciativa.service';
 import { Datos, NodoDefinicion } from '../../utils';
 import {
   cadenaDeCatalogos,
@@ -36,7 +37,7 @@ import {
   templateUrl: './campos-iniciativa.component.html',
   styleUrls: ['./campos-iniciativa.component.scss'],
 })
-export class CamposIniciativaComponent {
+export class CamposIniciativaComponent implements OnChanges {
   @Input() nodos: NodoDefinicion[] = [];
   @Input() datos: Datos = {};
   @Input() ruta = '';
@@ -60,6 +61,21 @@ export class CamposIniciativaComponent {
 
   /** Clave de la sección plegable abierta; null si están todas plegadas, como al entrar. */
   abierta: string | null = null;
+
+  constructor(private servicio: IniciativaService) {}
+
+  /**
+   * Un calculado con catálogo (p. ej. la unidad de medida del indicador) muestra el nombre del
+   * elemento cuando ese catálogo termina de cargar.
+   */
+  ngOnChanges(cambios: SimpleChanges): void {
+    if (cambios.nodos) {
+      const catalogos = new Set(
+        (this.nodos || []).filter((nodo) => claseDe(nodo) === 'calculado' && !!nodo.dato.catalogo).map((nodo) => nodo.dato.catalogo),
+      );
+      catalogos.forEach((catalogo) => this.servicio.catalogo(catalogo).subscribe(() => {}, () => {}));
+    }
+  }
 
   /** Las secciones del nivel superior se pliegan (SUBMODULOS_PLEGABLES). */
   get plegables(): boolean {

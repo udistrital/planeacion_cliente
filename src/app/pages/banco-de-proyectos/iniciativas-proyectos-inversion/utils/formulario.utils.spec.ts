@@ -243,6 +243,22 @@ describe('formulario.utils', () => {
     expect(calcular(hermanos[3], hermanos, valores, contexto())).toBe('IMPLEMENTACIÓN DE LA POLÍTICA BOGOTÁ D.C.');
   });
 
+  it('con catalogo, el calculado muestra el nombre en ese catálogo (la unidad de medida del indicador) o nada', () => {
+    const hermanos = [
+      nodo('indicador_producto', 'catalogo', { catalogo: 'indicadores_producto', depende_de: 'producto' }),
+      nodo('unidad_medida_producto', 'calculado', { plantilla: '{indicador_producto}', catalogo: 'unidades_medida_indicador' }),
+    ];
+    const nombres: { [catalogo: string]: string } = { indicadores_producto: 'Sedes dotadas', unidades_medida_indicador: 'Número' };
+    const ctx = contexto({
+      nombreEnCatalogo: (catalogo, codigo) => (codigo === '220209500' && nombres[catalogo]) || codigo,
+    });
+
+    expect(calcular(hermanos[1], hermanos, { indicador_producto: '220209500' }, ctx)).toBe('Número');
+    // Sin el elemento (o mientras su catálogo carga) queda vacío, como en el servidor; nunca el código.
+    expect(calcular(hermanos[1], hermanos, { indicador_producto: '220205000' }, ctx)).toBe('');
+    expect(calcular(hermanos[1], hermanos, {}, ctx)).toBe('');
+  });
+
   it('reconoce el grupo de textos fijos (el Plan Nacional de Desarrollo), pero no uno con algo que calcular o elegir', () => {
     const sector = nodo('sector', 'calculado', { plantilla: '22 - EDUCACIÓN' });
     const programa = nodo('programa', 'calculado', { plantilla: '2202 - Calidad y fomento de la educación superior' });

@@ -195,6 +195,42 @@ describe('CamposIniciativaComponent (formulario dinámico)', () => {
     expect(textos('app-tabla-jerarquica-iniciativa output.celda--calculada')).toEqual(['150']);
   }));
 
+  it('Cadena de valor: la unidad de medida del producto es la del indicador elegido y su catálogo se pide', fakeAsync(() => {
+    const unidades: { [indicador: string]: string } = { 220209500: 'Número', 220209501: 'Metros cuadrados' };
+    const servicio = TestBed.inject(IniciativaService);
+    spyOn(servicio, 'catalogo').and.returnValue(of([]));
+    const cadena = [
+      nodo('productos_por_objetivo', 'Producto y actividades', 'repetible',
+        { espejo_de: 'objetivos.objetivos_especificos', mostrar: 'objetivo_especifico', etiqueta_fila: 'Objetivo específico' }, [
+          nodo('producto', 'Producto', 'catalogo', { catalogo: 'productos' }),
+          nodo('indicador_producto', 'Indicador de producto', 'catalogo', { catalogo: 'indicadores_producto', depende_de: 'producto' }),
+          nodo('unidad_medida_producto', 'Unidad de medida', 'calculado',
+            { required: false, plantilla: '{indicador_producto}', catalogo: 'unidades_medida_indicador' }),
+        ]),
+    ];
+    const objetivos = { objetivos_especificos: [{ id: 'oe-1', objetivo_especifico: 'Dotar las sedes' }] };
+    const datos = montar(cadena, 'cadena_valor', {
+      productos_por_objetivo: [{ id: 'po-1', origen: 'oe-1', producto: '2202095', indicador_producto: '220209500' }],
+    }, {
+      relacionadas: { objetivos },
+      nombreEnCatalogo: (catalogo, codigo) => (catalogo === 'unidades_medida_indicador' && unidades[codigo]) || codigo,
+    }, true);
+    const seccion = datos.productos_por_objetivo[0];
+    tick();
+    fixture.detectChanges();
+
+    expect(servicio.catalogo).toHaveBeenCalledWith('unidades_medida_indicador');
+    expect(textos('.iniciativa-calculado strong')).toEqual(['Número']);
+
+    seccion.indicador_producto = '220209501';
+    fixture.detectChanges();
+    expect(textos('.iniciativa-calculado strong')).toEqual(['Metros cuadrados']);
+
+    seccion.indicador_producto = '';
+    fixture.detectChanges();
+    expect(textos('.iniciativa-calculado strong')).toEqual([]);
+  }));
+
   it('una sola ubicación: los campos del grupo van en columnas solo si el submódulo lo pide (GRUPOS_EN_COLUMNAS)', () => {
     const localizacion = [
       nodo('ubicacion', 'Localización de la alternativa', undefined, {}, [

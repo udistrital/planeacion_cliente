@@ -720,13 +720,22 @@ export function formatearNumero(valor: number, moneda = false): string {
 // Calculados y matrices
 // ---------------------------------------------------------------------------
 
-/** Vista previa del campo calculado; el valor definitivo lo calcula el servidor. */
+/**
+ * Vista previa del campo calculado; el valor definitivo lo calcula el servidor. Cada {clave} muestra el
+ * valor del hermano o, si es de catálogo, el nombre del elemento. Si el calculado tiene catalogo, el
+ * nombre se busca en ese catálogo (p. ej. la unidad de medida del indicador elegido) y, como en el
+ * servidor, queda vacío mientras no lo encuentre.
+ */
 export function calcular(nodo: NodoDefinicion, hermanos: NodoDefinicion[], valores: Datos, contexto: ContextoFormulario): string {
   const texto = (nodo.dato.plantilla || '').replace(/\{([a-z0-9_]+)\}/g, (_, clave: string) => {
     const valor = valores[clave];
     const hermano = hermanos.find((h) => h.dato.clave === clave);
     if (valor === undefined || valor === null || valor === '') {
       return '';
+    }
+    if (nodo.dato.catalogo) {
+      const nombre = contexto.nombreEnCatalogo(nodo.dato.catalogo, String(valor));
+      return nombre === String(valor) ? '' : nombre;
     }
     return hermano && hermano.dato.type === 'catalogo'
       ? contexto.nombreEnCatalogo(hermano.dato.catalogo, String(valor))

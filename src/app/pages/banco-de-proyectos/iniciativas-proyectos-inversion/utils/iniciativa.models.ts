@@ -40,6 +40,10 @@ export interface DatoCampo {
   min?: number;
   max?: number;
   decimales?: number;
+  /**
+   * Catálogo del campo. En un calculado, el catálogo del que se muestra el nombre: con desde, el del
+   * valor traído; con plantilla, el de cada {clave} (p. ej. la unidad de medida del indicador elegido).
+   */
   catalogo?: string;
   depende_de?: string;
   /** Catálogo cuyos códigos son ids internos (p. ej. los nodos de un plan): la lista muestra solo el nombre. */
