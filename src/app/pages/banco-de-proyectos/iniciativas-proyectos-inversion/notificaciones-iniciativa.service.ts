@@ -5,22 +5,23 @@ import { environment } from 'src/environments/environment';
 import { Notificaciones } from '../../services/notificaciones';
 import { RequestManager } from '../../services/requestManager';
 import { IniciativaService } from './iniciativa.service';
-import { ASUNTO_NOTIFICACION, CARGOS_NOTIFICACION, DEPENDENCIA_PLANEACION, MODULO_NOTIFICACION } from './utils';
-import { CambioDeEstado, correosDestino, datosDeCorreo, documentosDestino, mensajeDeNotificacion, notificacionDe } from './utils/notificaciones.utils';
-
-/** Quiénes reciben la notificación: su documento (en el sistema) y su correo institucional. */
-interface Destinatarios {
-  documentos: string[];
-  correos: string[];
-}
+import { ASUNTO_NOTIFICACION, MODULO_NOTIFICACION } from './utils';
+import {
+  CambioDeEstado,
+  correosDestino,
+  datosDeCorreo,
+  documentosDestino,
+  mensajeDeNotificacion,
+  notificacionDe,
+} from './utils/notificaciones.utils';
 
 /**
- * Notifica cada cambio de estado de una iniciativa a los cargos de CARGOS_NOTIFICACION de la
- * unidad de la iniciativa y de Planeación, con el mismo mecanismo de Formulación y Seguimiento
- * (Notificaciones: Parámetros, Terceros, notificaciones_crud, el WebSocket de notificacion_mid y
- * el correo con plantillas de SES). La notificación en el sistema y el correo van por separado: si
- * uno falla, el otro sale igual. Las notificaciones son además el registro de quién cambió el
- * estado y cuándo.
+ * Notifica los cambios de estado de una iniciativa a quien le toca actuar o a quien le afectan: el
+ * mid dice quiénes son, por rol, y NOTIFICACIONES, el texto y si lleva correo. Usa el mismo mecanismo
+ * de Formulación y Seguimiento (Notificaciones: Parámetros, notificaciones_crud, el WebSocket de
+ * notificacion_mid y el correo con plantillas de SES). La notificación en el sistema y el correo van
+ * por separado: si uno falla, el otro sale igual. Las notificaciones son además el registro de quién
+ * cambió el estado y cuándo.
  */
 @Injectable({
   providedIn: 'root',
@@ -43,11 +44,12 @@ export class NotificacionesIniciativaService {
       const [actor, nombreUnidad, destinatarios] = await Promise.all([
         this.iniciativas.actor().toPromise(),
         this.nombreUnidad(cambio.dependenciaId),
-        this.destinatarios(cambio.dependenciaId),
+        this.iniciativas.destinatarios(cambio.iniciativaId).toPromise(),
       ]);
+      const mensaje = mensajeDeNotificacion(cambio, nombreUnidad);
       await Promise.all([
-        this.publicar(cambio, mensajeDeNotificacion(cambio, nombreUnidad), nombreUnidad, actor.usuario, destinatarios.documentos),
-        this.enviarCorreo(cambio, notificacion.correo, nombreUnidad, destinatarios.correos),
+        this.publicar(cambio, mensaje, nombreUnidad, actor.usuario, destinatarios.documentos),
+        notificacion.correo ? this.enviarCorreo(cambio, notificacion.correo, nombreUnidad, destinatarios.correos) : Promise.resolve(),
       ]);
     } catch (error) {
       console.error('No se pudo notificar el cambio de estado de la iniciativa:', error);
@@ -67,7 +69,7 @@ export class NotificacionesIniciativaService {
   ): Promise<void> {
     const documentos = documentosDestino(destinatarios, remitente, environment.CORREO_PRUEBAS, environment.production);
     if (documentos.length === 0) {
-      console.warn(`La notificación de la iniciativa no tiene destinatarios: nadie con los cargos ${CARGOS_NOTIFICACION.join(', ')} en la unidad ${cambio.dependenciaId} ni en Planeación.`);
+      console.warn('La notificación de la iniciativa no tiene destinatarios: el mid no encontró a quién le toca.');
       return;
     }
     try {
@@ -118,26 +120,6 @@ export class NotificacionesIniciativaService {
     } catch (error) {
       console.error(`No se pudo enviar el correo de la iniciativa (plantilla ${plantilla}):`, error);
     }
-  }
-
-  /** Quienes tienen los cargos de la notificación en la unidad o en Planeación: su documento y su correo institucional. */
-  private async destinatarios(dependenciaId: string): Promise<Destinatarios> {
-    const cargos = await this.notificaciones.getCargos(CARGOS_NOTIFICACION.join('|'));
-    const idsCargos = (cargos || []).map((cargo: any) => cargo.Id).join('|');
-    const vinculaciones = await this.notificaciones.getUsuariosDestino(`${dependenciaId}|${DEPENDENCIA_PLANEACION}`, idsCargos);
-    const terceros = new Map<number, any>();
-    for (const vinculacion of vinculaciones || []) {
-      const tercero = vinculacion && vinculacion.TerceroPrincipalId;
-      if (tercero && tercero.Id) {
-        terceros.set(tercero.Id, tercero);
-      }
-    }
-    const datos = await Promise.all(Array.from(terceros.keys()).map((id) => this.notificaciones.getDatosIdentificacion(String(id))));
-    const documentos = datos.filter((d: any) => d && typeof d.Numero === 'string' && d.Numero !== '').map((d: any) => d.Numero);
-    const correos = Array.from(terceros.values())
-      .map((tercero: any) => String(tercero.UsuarioWSO2 || '').trim())
-      .filter((correo) => correo.endsWith(this.notificaciones.CORREO.TERMINACION_CORREO));
-    return { documentos, correos: Array.from(new Set(correos)) };
   }
 
   /** Nombre de la unidad en Oikos; vacío si no se obtiene (el texto dice entonces «la unidad»). */

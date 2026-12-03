@@ -353,8 +353,18 @@ export interface DescripcionAccion {
   pideMotivo?: boolean;
 }
 
-/** Notificación de un cambio de estado: el texto en el sistema y el código de la plantilla de correo. */
+/** Notificación de un cambio de estado: el texto en el sistema y el código de su plantilla de correo. */
 export interface DescripcionNotificacion {
   mensaje: string;
-  correo: string;
+  /** Sin código, va solo en el sistema. */
+  correo?: string;
+}
+
+/**
+ * Quiénes reciben la notificación del estado al que llegó la iniciativa, según el mid: su documento
+ * (en el sistema) y su correo institucional.
+ */
+export interface Destinatarios {
+  documentos: string[];
+  correos: string[];
 }

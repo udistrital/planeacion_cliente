@@ -11,6 +11,7 @@ import {
   Actor,
   Datos,
   Definicion,
+  Destinatarios,
   ItemCatalogo,
   IniciativaListado,
   ReferenciaDocumento,
@@ -73,6 +74,11 @@ export class IniciativaService {
   /** Vista general de la iniciativa, con lo que el usuario puede hacer con ella. */
   resumen(iniciativaId: string): Observable<ResumenIniciativa> {
     return this.obtenerComoActor(`${this.base}/iniciativas/${iniciativaId}`);
+  }
+
+  /** Quiénes reciben la notificación del estado al que llegó la iniciativa (lo decide el mid, por rol). */
+  destinatarios(iniciativaId: string): Observable<Destinatarios> {
+    return this.obtenerComoActor(`${this.base}/iniciativas/${iniciativaId}/destinatarios`);
   }
 
   definicion(iniciativaId: string): Observable<Definicion> {

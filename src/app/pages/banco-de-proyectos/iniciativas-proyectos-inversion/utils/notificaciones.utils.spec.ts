@@ -1,4 +1,11 @@
-import { CambioDeEstado, correosDestino, datosDeCorreo, documentosDestino, mensajeDeNotificacion, notificacionDe } from './notificaciones.utils';
+import {
+  CambioDeEstado,
+  correosDestino,
+  datosDeCorreo,
+  documentosDestino,
+  mensajeDeNotificacion,
+  notificacionDe,
+} from './notificaciones.utils';
 
 describe('notificaciones.utils', () => {
   const cambio = (estado: string, extra: Partial<CambioDeEstado> = {}): CambioDeEstado => ({
@@ -33,6 +40,14 @@ describe('notificaciones.utils', () => {
     expect(notificacionDe(cambio('PC_IPI', { accion: 'devolver' })).correo).toBe('IPC');
     expect(notificacionDe(cambio('PC_IPI', { accion: 'retractar-rechazo' })).correo).toBe('IRR');
     expect(notificacionDe(cambio('EF_IPI'))).toBeNull();
+  });
+
+  it('solo llevan correo los estados importantes; el inicio de la revisión de la OAP va solo en el sistema', () => {
+    for (const estado of ['PA_IPI', 'PR_IPI', 'PC_IPI', 'APR_IPI', 'RCH_IPI']) {
+      expect(notificacionDe(cambio(estado)).correo).toBeTruthy();
+    }
+    expect(notificacionDe(cambio('ER_IPI')).mensaje).toContain('inició la revisión');
+    expect(notificacionDe(cambio('ER_IPI')).correo).toBeUndefined();
   });
 
   it('el correo lleva la iniciativa, la unidad y el motivo', () => {
