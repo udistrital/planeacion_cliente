@@ -328,7 +328,7 @@ export class SubmoduloIniciativaComponent implements OnInit, OnDestroy {
     }
     const nombres = (lista: ResumenSubmodulo[]) => lista.map((s) => `«${s.nombre}»`).join(', ');
     const respuesta = await Swal.fire({
-      title: 'Submódulos que dependen de este',
+      title: 'Otros submódulos usan esta información',
       html:
         `<p>${nombres(dependientes)} ${dependientes.length === 1 ? 'toma' : 'toman'} datos de «${this.nodo.nombre}».</p>` +
         `<p>${nombres(aprobados)} ${aprobados.length === 1 ? 'está aprobado y no se vuelve' : 'están aprobados y no se vuelven'} a validar: ` +
