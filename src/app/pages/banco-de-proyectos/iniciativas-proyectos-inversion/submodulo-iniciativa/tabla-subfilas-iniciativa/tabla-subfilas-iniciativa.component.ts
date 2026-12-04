@@ -1,17 +1,9 @@
 import { Component, Input, OnChanges } from '@angular/core';
 import { Datos, NodoDefinicion } from '../../utils';
-import {
-  ColumnaSubfilas,
-  ContextoFormulario,
-  EstructuraSubfilas,
-  estructuraDeSubfilas,
-  filasDeRuta,
-  numeroDeFila,
-  numerosDeLista,
-  rutaCampo,
-  rutaFila,
-  textoDeFila,
-} from '../../utils/formulario.utils';
+import { ColumnaSubfilas, estructuraDeSubfilas, EstructuraSubfilas } from '../../utils/disposicion.utils';
+import { filasDeRuta, numeroDeFila, numerosDeLista, textoDeFila } from '../../utils/filas.utils';
+import { ContextoFormulario } from '../../utils/formulario.utils';
+import { rutaCampo, rutaFila } from '../../utils/rutas.utils';
 
 const SIN_ESTRUCTURA: EstructuraSubfilas = { subfilas: [], columnas: [] };
 

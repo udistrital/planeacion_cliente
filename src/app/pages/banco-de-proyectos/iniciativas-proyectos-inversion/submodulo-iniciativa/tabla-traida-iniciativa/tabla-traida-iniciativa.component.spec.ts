@@ -4,7 +4,8 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
 import { IniciativaService } from '../../iniciativa.service';
 import { Datos, NodoDefinicion } from '../../utils';
-import { ContextoFormulario, prepararEstructura } from '../../utils/formulario.utils';
+import { prepararEstructura } from '../../utils/estructura.utils';
+import { ContextoFormulario } from '../../utils/formulario.utils';
 import { TablaTraidaIniciativaComponent } from './tabla-traida-iniciativa.component';
 
 function traido(clave: string, nombre: string, desde: string, extra: any = {}): NodoDefinicion {

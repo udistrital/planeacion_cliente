@@ -1,19 +1,12 @@
 import { Component, ElementRef, Input, OnChanges, ViewChild } from '@angular/core';
 import Swal from 'sweetalert2';
 import { Datos, NodoDefinicion } from '../../utils';
-import {
-  campoResumenPorDefecto,
-  ContextoFormulario,
-  esCampoNumerico,
-  filaCompleta,
-  filasDeRuta,
-  nuevoIdFila,
-  prefijoDeClave,
-  prepararEstructura,
-  rutaFila,
-  textoDeFila,
-  textoResumen,
-} from '../../utils/formulario.utils';
+import { esCampoNumerico } from '../../utils/calculados.utils';
+import { prepararEstructura } from '../../utils/estructura.utils';
+import { filasDeRuta, nuevoIdFila, prefijoDeClave, textoDeFila } from '../../utils/filas.utils';
+import { ContextoFormulario } from '../../utils/formulario.utils';
+import { campoResumenPorDefecto, filaCompleta, textoResumen } from '../../utils/resumen.utils';
+import { rutaFila } from '../../utils/rutas.utils';
 
 /** Columna de la tabla resumen: el campo de la fila que muestra y su encabezado. */
 export interface ColumnaVista {

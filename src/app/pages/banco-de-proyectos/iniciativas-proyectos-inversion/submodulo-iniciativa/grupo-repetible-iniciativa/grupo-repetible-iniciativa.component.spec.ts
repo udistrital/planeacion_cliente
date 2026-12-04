@@ -1,12 +1,12 @@
 import { NodoDefinicion } from '../../utils';
 import { GrupoRepetibleIniciativaComponent } from './grupo-repetible-iniciativa.component';
 
-function lista(etiqueta_fila?: string): NodoDefinicion {
+function lista(etiquetaFila?: string): NodoDefinicion {
   return {
     id: 'bienes_servicios',
     nombre: 'Bienes o servicios a entregar',
     descripcion: '',
-    dato: { clave: 'bienes_servicios', type: 'repetible', required: true, etiqueta_fila },
+    dato: { clave: 'bienes_servicios', type: 'repetible', required: true, etiqueta_fila: etiquetaFila },
     hijos: [],
   };
 }

@@ -2,16 +2,11 @@ import { coerceBooleanProperty } from '@angular/cdk/coercion';
 import { Component, Input } from '@angular/core';
 import Swal from 'sweetalert2';
 import { Datos, NodoDefinicion } from '../../utils';
-import {
-  ContextoFormulario,
-  EstructuraDocumentos,
-  ListaDocumentos,
-  nuevoIdFila,
-  prefijoDeClave,
-  prepararEstructura,
-  rutaCampo,
-  rutaFila,
-} from '../../utils/formulario.utils';
+import { EstructuraDocumentos, ListaDocumentos } from '../../utils/disposicion.utils';
+import { prepararEstructura } from '../../utils/estructura.utils';
+import { nuevoIdFila, prefijoDeClave } from '../../utils/filas.utils';
+import { ContextoFormulario } from '../../utils/formulario.utils';
+import { rutaCampo, rutaFila } from '../../utils/rutas.utils';
 
 /**
  * Submódulo de solo documentos (Anexos) como una tabla: una fila por documento fijo y, debajo, los

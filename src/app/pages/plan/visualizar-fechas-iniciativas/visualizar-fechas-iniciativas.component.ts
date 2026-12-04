@@ -3,6 +3,9 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import Swal from 'sweetalert2';
 import { environment } from 'src/environments/environment';
 import { DataRequest } from 'src/app/@core/models/interfaces/DataRequest.interface';
+import { MensajesCargaService } from 'src/app/@core/services/mensajes-carga.service';
+import { IniciativaService } from '../../banco-de-proyectos/iniciativas-proyectos-inversion/iniciativa.service';
+import { FechasFormulacion } from '../../banco-de-proyectos/iniciativas-proyectos-inversion/utils';
 import { RequestManager } from '../../services/requestManager';
 import { DependenciaID } from '../gestion-usuarios/utils';
 
@@ -11,13 +14,9 @@ interface ProcesoFormulacion {
   CodigoAbreviacion: string;
 }
 
-interface FechaFormulacion {
-  fecha_inicio: string;
-  fecha_fin: string;
-}
-
 const PROCESO_FORMULACION_INICIATIVAS: ProcesoFormulacion = { Etiqueta: 'Formulación', CodigoAbreviacion: 'FIPI_SP' };
 
+/** Consulta las fechas de formulación de iniciativas que rigen a una unidad. */
 @Component({
   selector: 'app-visualizar-fechas-iniciativas',
   templateUrl: './visualizar-fechas-iniciativas.component.html',
@@ -28,9 +27,9 @@ export class VisualizarFechasIniciativasComponent implements OnInit {
   unidades: DependenciaID[] = [];
   auxUnidades: DependenciaID[] = [];
   procesos: ProcesoFormulacion[] = [PROCESO_FORMULACION_INICIATIVAS];
-  vCargaCorrecta = true;
+  vCargaCorrecta = false;
 
-  fechas: FechaFormulacion[] = [];
+  fechas: FechasFormulacion[] = [];
   mostrarResultados = false;
   sinResultados = false;
   unidadConsultada: DependenciaID;
@@ -44,26 +43,27 @@ export class VisualizarFechasIniciativasComponent implements OnInit {
 
   constructor(
     private request: RequestManager,
+    private iniciativas: IniciativaService,
+    private mensajesCarga: MensajesCargaService
   ) { }
 
-  async ngOnInit(): Promise<void> {
-    this.mostrarMensajeCarga();
-    await this.cargarUnidades();
-    if (this.vCargaCorrecta) Swal.close();
+  ngOnInit(): void {
+    this.mensajesCarga.mostrarMensajeCarga();
+    this.cargarUnidades();
   }
 
-  async cargarUnidades() {
-    return await new Promise((resolve, reject) => {
-      this.request.get(environment.PLANES_MID, `formulacion/get_unidades`).subscribe((data: DataRequest) => {
-        if (data.Data && data.Data.length > 0) {
-          this.unidades = data.Data;
-          this.auxUnidades = this.unidades;
-          resolve(this.unidades);
-        } else {
-          reject(new Error('No se encontraron datos registrados'));
-        }
-      }, (error) => reject(error));
-    }).catch((error) => this.mostrarErrorCarga(error));
+  /** Unidades que se pueden consultar: las mismas de Formulación. */
+  cargarUnidades(): void {
+    this.request.get(environment.PLANES_MID, 'formulacion/get_unidades').subscribe((data: DataRequest<DependenciaID[]>) => {
+      if (data && data.Data && data.Data.length > 0) {
+        this.unidades = data.Data;
+        this.auxUnidades = [...this.unidades];
+        this.vCargaCorrecta = true;
+        Swal.close();
+      } else {
+        this.mostrarErrorCarga(null);
+      }
+    }, (error) => this.mostrarErrorCarga(error));
   }
 
   vBotonBuscar(): boolean {
@@ -75,39 +75,35 @@ export class VisualizarFechasIniciativasComponent implements OnInit {
       return;
     }
     const { unidad, proceso } = this.formFechas.value;
-    this.mostrarResultados = false;
-    this.sinResultados = false;
-    this.mostrarMensajeCarga(true);
-    const body = { dependenciaId: unidad.Id };
-    this.request.post(environment.PLANES_MID, `formulacion_iniciativas/consultar_fechas_iniciativa`, body)
-      .subscribe((data: DataRequest) => {
-        Swal.close();
-        this.unidadConsultada = unidad;
-        this.procesoConsultado = proceso;
-        if (data.Data && data.Data.encontrado) {
-          this.fechas = [data.Data];
-          this.mostrarResultados = true;
-        } else {
-          this.fechas = [];
-          this.sinResultados = true;
-        }
-      }, () => {
-        Swal.fire({
-          title: 'Error en la operación',
-          text: 'No se pudieron consultar las fechas de formulación. Intente de nuevo por favor.',
-          icon: 'error',
-          showConfirmButton: false,
-          timer: 2500
-        });
+    this.alCambiarFiltro();
+    this.mensajesCarga.mostrarMensajeCarga(true);
+    this.iniciativas.fechasFormulacion(unidad.Id).subscribe((fechas) => {
+      Swal.close();
+      this.unidadConsultada = unidad;
+      this.procesoConsultado = proceso;
+      if (fechas && fechas.encontrado) {
+        this.fechas = [fechas];
+        this.mostrarResultados = true;
+      } else {
+        this.fechas = [];
+        this.sinResultados = true;
+      }
+    }, () => {
+      Swal.fire({
+        title: 'Error en la operación',
+        text: 'No se pudieron consultar las fechas de formulación. Intente de nuevo por favor.',
+        icon: 'error',
+        showConfirmButton: false,
+        timer: 2500
       });
+    });
   }
 
   limpiarFormulario(): void {
     this.formFechas.reset();
     this.auxUnidades = [...this.unidades];
     this.fechas = [];
-    this.mostrarResultados = false;
-    this.sinResultados = false;
+    this.alCambiarFiltro();
   }
 
   alCambiarFiltro(): void {
@@ -116,31 +112,17 @@ export class VisualizarFechasIniciativasComponent implements OnInit {
   }
 
   onKey(value: string): void {
-    if (value == undefined || value.trim() === '') {
-      this.auxUnidades = [...this.unidades];
-    } else {
-      this.auxUnidades = this.unidades.filter(unidad =>
-        unidad.Nombre.toLowerCase().includes(value.toLowerCase()));
-    }
+    const filtro = (value || '').trim().toLowerCase();
+    this.auxUnidades = this.unidades.filter(unidad => unidad.Nombre.toLowerCase().includes(filtro));
   }
 
+  /** DD/MM/AAAA del día guardado (en UTC). */
   formatearFecha(fechaOriginal: string): string {
     const fechaObjeto = new Date(fechaOriginal);
     const dia = fechaObjeto.getUTCDate().toString().padStart(2, '0');
     const mes = (fechaObjeto.getUTCMonth() + 1).toString().padStart(2, '0');
     const anio = fechaObjeto.getUTCFullYear();
     return `${dia}/${mes}/${anio}`;
-  }
-
-  mostrarMensajeCarga(banderaPeticion: boolean = false): void {
-    Swal.fire({
-      title: (!banderaPeticion) ? 'Cargando datos...' : 'Procesando petición...',
-      allowEscapeKey: false,
-      allowOutsideClick: false,
-      didOpen: () => {
-        Swal.showLoading();
-      }
-    });
   }
 
   private mostrarErrorCarga(error: any): void {

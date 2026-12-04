@@ -1,26 +1,25 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import Swal from 'sweetalert2';
-import { RequestManager } from 'src/app/pages/services/requestManager';
-import { environment } from 'src/environments/environment';
-import { DataRequest } from 'src/app/@core/models/interfaces/DataRequest.interface';
-import { CodigosService } from 'src/app/@core/services/codigos.service';
 import { MensajesCargaService } from 'src/app/@core/services/mensajes-carga.service';
-import { PeriodoSeguimiento, Unidad, Usuario } from '../habilitar-reporte/utils';
+import { IniciativaService } from '../../banco-de-proyectos/iniciativas-proyectos-inversion/iniciativa.service';
+import { Unidad } from '../habilitar-reporte/utils';
 
+/**
+ * Planeación habilita las fechas de formulación de iniciativas a unas unidades. El mid deja cada
+ * unidad solo en el rango que se guarda.
+ */
 @Component({
   selector: 'app-habilitar-reporte-iniciativas',
   templateUrl: './habilitar-reporte-iniciativas.component.html',
   styleUrls: ['../habilitar-reporte/habilitar-reporte.component.scss', './habilitar-reporte-iniciativas.component.scss']
 })
-export class HabilitarReporteIniciativasComponent implements OnInit {
+export class HabilitarReporteIniciativasComponent {
 
-  tipoSelected: boolean = false;
-  banderaUnidadesInteres: boolean = false;
-  guardarDisabled: boolean = false;
+  tipoSelected = false;
+  banderaUnidadesInteres = false;
   tipo: string;
-  unidadesInteres: Unidad[] | any;
-  user: Usuario;
+  unidadesInteres: Unidad[] = [];
 
   selectTipo = new FormControl();
   formFechas = new FormGroup({
@@ -28,45 +27,26 @@ export class HabilitarReporteIniciativasComponent implements OnInit {
     fechaFin: new FormControl('')
   });
 
-  CODIGO_TIPO_SEGUIMIENTO_F: string;
-
   constructor(
-    private request: RequestManager,
-    private codigosService: CodigosService,
+    private iniciativas: IniciativaService,
     private mensajesCarga: MensajesCargaService
   ) { }
 
-  async ngOnInit() {
-    this.user = JSON.parse(atob(localStorage.getItem('user')));
-    this.CODIGO_TIPO_SEGUIMIENTO_F = await this.codigosService.getId('PLANES_CRUD', 'tipo-seguimiento', 'FIPI_SP');
+  manejarCambiosUnidadesInteres(nuevasUnidades: Unidad[]): void {
+    this.unidadesInteres = nuevasUnidades || [];
   }
 
-  manejarCambiosUnidadesInteres(nuevasUnidades: Unidad[]) {
-    this.unidadesInteres = nuevasUnidades;
+  onChangeProceso(tipo: string): void {
+    this.tipoSelected = !!tipo;
+    this.tipo = tipo;
   }
 
-  onChangeProceso(tipo: string) {
-    if (tipo == undefined) {
-      this.tipoSelected = false;
-    } else {
-      this.tipoSelected = true;
-      this.tipo = tipo;
-    }
+  mostrarTablaUnidades(): void {
+    this.banderaUnidadesInteres = true;
   }
 
-  banderaTabla(objeto: string) {
-    // Objeto hace referencia a las unidades
-    switch (objeto) {
-      case 'unidades':
-        this.banderaUnidadesInteres = true;
-        break;
-      default:
-        this.banderaUnidadesInteres = false;
-    }
-  }
-
-  guardar() {
-    if (this.unidadesInteres == undefined || this.unidadesInteres.length == 0) {
+  guardar(): void {
+    if (this.unidadesInteres.length === 0) {
       this.mostrarMensaje('warning', 'Por favor seleccione las unidades de interés para continuar');
       return;
     }
@@ -86,44 +66,40 @@ export class HabilitarReporteIniciativasComponent implements OnInit {
       cancelButtonText: 'No',
       allowOutsideClick: false,
     }).then((result) => {
-      if (!result.isConfirmed) return;
-
-      this.mensajesCarga.mostrarMensajeCarga(true);
-      const periodoSeguimiento: PeriodoSeguimiento = {} as PeriodoSeguimiento;
-      periodoSeguimiento.fecha_inicio = fechaInicio;
-      periodoSeguimiento.fecha_fin = fechaFin;
-      periodoSeguimiento.tipo_seguimiento_id = this.CODIGO_TIPO_SEGUIMIENTO_F;
-      periodoSeguimiento.unidades_interes = JSON.stringify(this.unidadesInteres);
-      periodoSeguimiento.usuario_modificacion = this.user.userService.documento ? this.user.userService.documento : '';
-      periodoSeguimiento.activo = true;
-
-      this.request.post(environment.PLANES_MID, 'formulacion_iniciativas/habilitar_fechas_iniciativa', periodoSeguimiento)
-        .subscribe((data: DataRequest) => {
-          if (data && data.Success) {
-            Swal.fire({
-              title: 'Fechas Actualizadas',
-              icon: 'success',
-              showConfirmButton: false,
-              timer: 2500
-            });
-            this.limpiarForm();
-          }
-        }, () => {
-          this.mostrarMensaje('error', 'Hubo un problema al procesar la solicitud. Por favor, inténtelo de nuevo.');
-        });
+      if (result.isConfirmed) {
+        this.habilitar(fechaInicio, fechaFin);
+      }
     });
   }
 
-  limpiarForm() {
+  limpiarForm(): void {
     this.tipo = undefined;
     this.tipoSelected = false;
     this.selectTipo.setValue('');
-    this.unidadesInteres = undefined;
+    this.unidadesInteres = [];
     this.banderaUnidadesInteres = false;
     this.formFechas.reset({ fechaInicio: '', fechaFin: '' });
   }
 
-  private mostrarMensaje(icon: 'warning' | 'error', texto: string) {
+  private habilitar(fechaInicio: Date, fechaFin: Date): void {
+    this.mensajesCarga.mostrarMensajeCarga(true);
+    const unidades = this.unidadesInteres.map(({ Id, Nombre }) => ({ Id, Nombre }));
+    this.iniciativas.habilitarFechasFormulacion({ fecha_inicio: fechaInicio, fecha_fin: fechaFin, unidades })
+      .subscribe(() => {
+        Swal.fire({
+          title: 'Fechas Actualizadas',
+          icon: 'success',
+          showConfirmButton: false,
+          timer: 2500
+        });
+        this.limpiarForm();
+      }, (error) => {
+        const mensaje = error && error.error && error.error.Message;
+        this.mostrarMensaje('error', mensaje || 'Hubo un problema al procesar la solicitud. Por favor, inténtelo de nuevo.');
+      });
+  }
+
+  private mostrarMensaje(icon: 'warning' | 'error', texto: string): void {
     Swal.fire({
       title: 'Error en la operación',
       text: texto,

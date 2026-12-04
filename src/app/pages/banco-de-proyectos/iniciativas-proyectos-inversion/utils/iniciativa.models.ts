@@ -1,6 +1,6 @@
 /**
  * Modelos de las iniciativas para proyectos de inversión. Siguen el contrato del API
- * /v1/iniciativa-inversion del mid (helpers/iniciativaInversionHelper/modelo.go).
+ * /v1/iniciativa-proyecto-inversion del mid (helpers/iniciativaProyectoInversionHelper/modelo.go).
  * El sobre de respuesta es DataRequest y la unidad es Dependencia (@core/models).
  */
 
@@ -381,4 +381,25 @@ export interface DescripcionNotificacion {
 export interface Destinatarios {
   documentos: string[];
   correos: string[];
+}
+
+/** Unidad a la que se habilitan fechas de formulación: el Id de su dependencia (Oikos) y su nombre. */
+export interface UnidadFechas {
+  Id: string | number;
+  Nombre: string;
+}
+
+/** Rango de fechas de formulación que Planeación habilita a unas unidades. */
+export interface SolicitudFechasFormulacion {
+  /** Fecha (RFC 3339 o AAAA-MM-DD). */
+  fecha_inicio: string | Date;
+  fecha_fin: string | Date;
+  unidades: UnidadFechas[];
+}
+
+/** Fechas de formulación que rigen a una unidad; encontrado es false si no tiene. */
+export interface FechasFormulacion {
+  encontrado: boolean;
+  fecha_inicio?: string;
+  fecha_fin?: string;
 }

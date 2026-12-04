@@ -104,7 +104,7 @@ export const VALOR_CASILLA_MARCADA = 'Sí';
 export const MAXIMO_TEXTO_OBSERVACION = 4000;
 
 /** Rutas de las pantallas, relativas a la raíz de la aplicación. */
-export const RUTA_INICIATIVAS = 'pages/iniciativas-inversion';
+export const RUTA_INICIATIVAS = 'pages/iniciativas-proyectos-inversion';
 
 /** Cómo se muestra el autor de una observación según el rol con el que la escribió. */
 export const NOMBRES_ROL: { [rol: string]: string } = {

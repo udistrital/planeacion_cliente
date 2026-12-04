@@ -1,21 +1,13 @@
 import { Component, Input, OnChanges } from '@angular/core';
 import Swal from 'sweetalert2';
 import { Datos, FilasAdicionales, NodoDefinicion } from '../../utils';
-import {
-  cabeOtraAgregada,
-  ContextoFormulario,
-  esCampoNumerico,
-  esFilaAgregada,
-  esVisible,
-  EstructuraDesglose,
-  estructuraDeDesglose,
-  filasDe,
-  filasDeRuta,
-  nuevaFilaAgregada,
-  rutaCampo,
-  rutaFila,
-  textoDeFila,
-} from '../../utils/formulario.utils';
+import { esCampoNumerico } from '../../utils/calculados.utils';
+import { esVisible } from '../../utils/campos.utils';
+import { estructuraDeDesglose, EstructuraDesglose } from '../../utils/disposicion.utils';
+import { nuevaFilaAgregada } from '../../utils/estructura.utils';
+import { cabeOtraAgregada, esFilaAgregada, filasDe, filasDeRuta, textoDeFila } from '../../utils/filas.utils';
+import { ContextoFormulario } from '../../utils/formulario.utils';
+import { rutaCampo, rutaFila } from '../../utils/rutas.utils';
 
 /** Una fila de la tabla: la del espejo o, si se desglosa, una por elemento del desglose. */
 export interface ParteDesglose {

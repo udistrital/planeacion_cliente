@@ -1,47 +1,30 @@
 import { Datos, NodoDefinicion } from './iniciativa.models';
+import { calcular, calcularNumero, esGrupoFijo, esTextoFijo, totalColumna, totalFila } from './calculados.utils';
+import { esExigido, esVisible, marcarCasilla } from './campos.utils';
 import {
-  cabeOtraAgregada,
   cadenaDeCatalogos,
-  calcular,
-  calcularNumero,
-  campoResumenPorDefecto,
-  ContextoFormulario,
-  filaCompleta,
-  textoResumen,
-  esEspejoTraido,
-  esExigido,
-  esFilaAgregada,
-  esGrupoFijo,
-  esTextoFijo,
-  esVisible,
   estructuraDeDesglose,
   estructuraDeDocumentos,
   estructuraDeSubfilas,
   estructuraDeTabla,
+  seMuestraEnTabla,
+} from './disposicion.utils';
+import { nuevaFilaAgregada, prepararEstructura } from './estructura.utils';
+import {
+  cabeOtraAgregada,
+  esFilaAgregada,
   filasDeRuta,
-  formatearNumero,
-  indexarPorRuta,
-  marcarCasilla,
-  nuevaFilaAgregada,
   nuevoIdFila,
   numeroDeFila,
   numerosDeLista,
   opcionesDeReferencia,
   prefijoDeClave,
-  prepararEstructura,
-  rutaCampo,
-  rutaEnPlantilla,
-  rutaFila,
-  seMuestraEnTabla,
-  submodulosDeDefinicion,
   sincronizarEspejo,
-  textoDeTraido,
-  textoTraido,
-  totalColumna,
-  totalFila,
-  valorTraido,
-  valorTraidoEnEspejo,
-} from './formulario.utils';
+} from './filas.utils';
+import { ContextoFormulario, formatearNumero, submodulosDeDefinicion } from './formulario.utils';
+import { campoResumenPorDefecto, filaCompleta, textoResumen } from './resumen.utils';
+import { indexarPorRuta, rutaCampo, rutaEnPlantilla, rutaFila } from './rutas.utils';
+import { esEspejoTraido, textoDeTraido, textoTraido, valorTraido, valorTraidoEnEspejo } from './traidos.utils';
 
 function nodo(clave: string, tipo?: any, extra: any = {}, hijos: NodoDefinicion[] = []): NodoDefinicion {
   return { id: clave, nombre: clave, descripcion: '', dato: { clave, type: tipo, required: false, ...extra }, hijos };
@@ -177,8 +160,9 @@ describe('formulario.utils', () => {
   });
 
   it('reconoce las filas agregadas de un espejo y si cabe otra, con máximo (trazadores) o sin él (fuentes)', () => {
-    const trazadores = nodo('trazadores', 'repetible', { espejo_de: 'catalogo.t', filas_adicionales: { origen: 'Otro', max: 2 } }, [nodo('cual', 'input')]);
-    const fuentes = nodo('fuentes', 'repetible', { espejo_de: 'catalogo.f', filas_adicionales: { origen: 'Otra' } }, [nodo('cual', 'input')]);
+    const cual = [nodo('cual', 'input')];
+    const trazadores = nodo('trazadores', 'repetible', { espejo_de: 'catalogo.t', filas_adicionales: { origen: 'Otro', max: 2 } }, cual);
+    const fuentes = nodo('fuentes', 'repetible', { espejo_de: 'catalogo.f', filas_adicionales: { origen: 'Otra' } }, cual);
     const filas = [{ id: 'a', origen: 'Otro' }, { id: 'b', origen: 'Otro' }, { id: 'c', origen: 'cul' }];
     const otras = ['x', 'y', 'z'].map((id) => ({ id, origen: 'Otra' }));
 
@@ -341,7 +325,8 @@ describe('formulario.utils', () => {
 
   it('arma tabla con campos de texto, número y catálogo, y con espejos sin lista interna', () => {
     const actores = nodo('actores', 'repetible', {}, [
-      nodo('actor', 'catalogo', { catalogo: 'niveles_actor' }), nodo('entidad', 'input'), nodo('valor', 'numeric'), nodo('fase', 'catalogo', { catalogo: 'niveles_riesgo' }),
+      nodo('actor', 'catalogo', { catalogo: 'niveles_actor' }), nodo('entidad', 'input'), nodo('valor', 'numeric'),
+      nodo('fase', 'catalogo', { catalogo: 'niveles_riesgo' }),
     ]);
     const espejo = nodo('actividades', 'repetible', { espejo_de: 'objetivos.objetivos_especificos' }, [nodo('descripcion', 'input')]);
 
@@ -409,7 +394,9 @@ describe('formulario.utils', () => {
     const codigo = nodo('codigo', 'input', otra);
     const cual = nodo('cual', 'input', otra);
     const fuentes = nodo('fuentes', 'repetible', {
-      espejo_de: 'catalogo.fuentes_financiacion', filas_adicionales: { origen: 'Otra' }, columna_codigo: { nombre: 'Código', campo: 'codigo' },
+      espejo_de: 'catalogo.fuentes_financiacion',
+      filas_adicionales: { origen: 'Otra' },
+      columna_codigo: { nombre: 'Código', campo: 'codigo' },
     }, [codigo, cual, nodo('anio_0', 'numeric')]);
 
     const estructura = estructuraDeTabla(fuentes);
@@ -422,7 +409,8 @@ describe('formulario.utils', () => {
   it('la referencia cabe en una celda, salvo la de la fila marcada, la de varias opciones y la de la fila de origen', () => {
     const lista = (campo: NodoDefinicion) => nodo('impactos', 'repetible', {}, [nodo('descripcion', 'input'), campo]);
 
-    expect(estructuraDeTabla(lista(nodo('objetivo_especifico', 'referencia', { opciones_desde: 'objetivos.objetivos_especificos' })))).not.toBeNull();
+    const objetivo = nodo('objetivo_especifico', 'referencia', { opciones_desde: 'objetivos.objetivos_especificos' });
+    expect(estructuraDeTabla(lista(objetivo))).not.toBeNull();
     expect(estructuraDeTabla(lista(nodo('alternativa', 'referencia', { opciones_desde: 'a.b', marcada_en: 'pasa' })))).toBeNull();
     expect(estructuraDeTabla(lista(nodo('varias', 'referencia', { opciones_desde: 'a.b', multiple: true })))).toBeNull();
     expect(estructuraDeTabla(lista(nodo('causa', 'referencia', { opciones_desde: 'origen.causas_indirectas' })))).toBeNull();

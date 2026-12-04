@@ -1,26 +1,22 @@
 import { Component, Input, OnChanges } from '@angular/core';
 import Swal from 'sweetalert2';
 import { Datos, NodoDefinicion } from '../../utils';
+import { esCampoNumerico } from '../../utils/calculados.utils';
+import { esVisible } from '../../utils/campos.utils';
+import { estructuraDeTabla, EstructuraTabla } from '../../utils/disposicion.utils';
+import { nuevaFilaAgregada, prepararEstructura } from '../../utils/estructura.utils';
 import {
   cabeOtraAgregada,
-  claseDe,
-  ContextoFormulario,
-  esCampoNumerico,
   esFilaAgregada,
-  esVisible,
-  EstructuraTabla,
-  estructuraDeTabla,
   filasDeRuta,
-  nuevaFilaAgregada,
   nuevoIdFila,
   numeroDeFila,
   numerosDeLista,
   prefijoDeClave,
-  prepararEstructura,
-  rutaCampo,
-  rutaFila,
   textoDeFila,
-} from '../../utils/formulario.utils';
+} from '../../utils/filas.utils';
+import { claseDe, ContextoFormulario } from '../../utils/formulario.utils';
+import { rutaCampo, rutaFila } from '../../utils/rutas.utils';
 
 const SIN_ESTRUCTURA: EstructuraTabla = { campos: [], interna: null, camposInternos: [] };
 

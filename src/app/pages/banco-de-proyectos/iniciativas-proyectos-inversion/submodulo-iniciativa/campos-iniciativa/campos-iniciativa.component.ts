@@ -2,26 +2,13 @@ import { coerceBooleanProperty } from '@angular/cdk/coercion';
 import { Component, HostBinding, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { IniciativaService } from '../../iniciativa.service';
 import { Datos, NodoDefinicion } from '../../utils';
-import {
-  cadenaDeCatalogos,
-  calcular,
-  calcularNumero,
-  claseDe,
-  ContextoFormulario,
-  esCalculoNumerico,
-  esEspejoTraido,
-  esGrupoFijo,
-  estructuraDeDesglose,
-  estructuraDeSubfilas,
-  esVisible,
-  formatearNumero,
-  marcarCasilla,
-  opcionesDeReferencia,
-  OpcionReferencia,
-  rutaCampo,
-  seMuestraEnTabla,
-  textoTraido,
-} from '../../utils/formulario.utils';
+import { calcular, calcularNumero, esCalculoNumerico, esGrupoFijo } from '../../utils/calculados.utils';
+import { esVisible, marcarCasilla } from '../../utils/campos.utils';
+import { cadenaDeCatalogos, estructuraDeDesglose, estructuraDeSubfilas, seMuestraEnTabla } from '../../utils/disposicion.utils';
+import { opcionesDeReferencia, OpcionReferencia } from '../../utils/filas.utils';
+import { claseDe, ContextoFormulario, formatearNumero } from '../../utils/formulario.utils';
+import { rutaCampo } from '../../utils/rutas.utils';
+import { esEspejoTraido, textoTraido } from '../../utils/traidos.utils';
 
 /**
  * Dibuja un nivel del formulario: cada nodo según su tipo. Es recursivo: los

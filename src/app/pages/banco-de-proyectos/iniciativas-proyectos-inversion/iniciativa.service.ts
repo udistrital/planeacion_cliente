@@ -12,6 +12,7 @@ import {
   Datos,
   Definicion,
   Destinatarios,
+  FechasFormulacion,
   ItemCatalogo,
   IniciativaListado,
   ReferenciaDocumento,
@@ -20,10 +21,11 @@ import {
   SubmoduloConRelacionadas,
   SubmoduloVista,
   SolicitudDocumento,
+  SolicitudFechasFormulacion,
 } from './utils';
 
 /**
- * Acceso al API /v1/iniciativa-inversion del mid. Devuelve directamente el Data del sobre.
+ * Acceso al API /v1/iniciativa-proyecto-inversion del mid. Devuelve directamente el Data del sobre.
  *
  * Cada petición lleva al actor (documento y todos los roles del usuario): en las consultas va en
  * la URL y en las escrituras, en el cuerpo. El mid decide con él qué puede hacer el usuario.
@@ -32,7 +34,7 @@ import {
   providedIn: 'root',
 })
 export class IniciativaService {
-  private readonly base = 'iniciativa-inversion';
+  private readonly base = 'iniciativa-proyecto-inversion';
   private readonly catalogos = new Map<string, Observable<ItemCatalogo[]>>();
   private readonly nombresCatalogo = new Map<string, Map<string, string>>();
   /** El usuario de la sesión; se lee una vez. */
@@ -82,9 +84,12 @@ export class IniciativaService {
     return this.obtenerComoActor(`${this.base}/iniciativas/${iniciativaId}/destinatarios`);
   }
 
-  /** Reporte en PDF de la iniciativa aprobada; si no se generó al aprobarla, el mid lo genera ahora. */
+  /**
+   * Reporte en PDF de la iniciativa aprobada; si no se generó al aprobarla, el mid lo genera ahora. No
+   * lleva el actor, como un submódulo: el botón lo muestra ver_reporte del listado y de la vista general.
+   */
   reporte(iniciativaId: string): Observable<ReporteIniciativa> {
-    return this.obtenerComoActor(`${this.base}/iniciativas/${iniciativaId}/reporte`);
+    return this.obtener(`${this.base}/iniciativas/${iniciativaId}/reporte`);
   }
 
   definicion(iniciativaId: string): Observable<Definicion> {
@@ -136,6 +141,16 @@ export class IniciativaService {
       this.catalogos.set(nombre, peticion);
     }
     return this.catalogos.get(nombre);
+  }
+
+  /** Fechas de formulación que rigen a la unidad (las mismas con las que se habilita o se cierra la formulación). */
+  fechasFormulacion(dependenciaId: string | number): Observable<FechasFormulacion> {
+    return this.obtener(`${this.base}/fechas-formulacion?dependencia_id=${encodeURIComponent(String(dependenciaId))}`);
+  }
+
+  /** Habilita el rango de fechas de formulación a las unidades: cada una queda solo en ese rango. */
+  habilitarFechasFormulacion(solicitud: SolicitudFechasFormulacion): Observable<unknown[]> {
+    return this.enviarComoActor('put', `${this.base}/fechas-formulacion`, solicitud);
   }
 
   /** Nombre de un elemento de un catálogo ya cargado; si no está cargado, el código. */

@@ -5,7 +5,8 @@ import Swal from 'sweetalert2';
 import { GestorDocumentalService } from 'src/app/@core/utils/gestor_documental.service';
 import { mensajeDeError } from '../../iniciativa.service';
 import { NodoDefinicion, ReferenciaDocumento } from '../../utils';
-import { ContextoFormulario, rutaEnPlantilla } from '../../utils/formulario.utils';
+import { ContextoFormulario } from '../../utils/formulario.utils';
+import { rutaEnPlantilla } from '../../utils/rutas.utils';
 import { VisorDocumentoIniciativaComponent } from '../visor-documento-iniciativa/visor-documento-iniciativa.component';
 
 /**

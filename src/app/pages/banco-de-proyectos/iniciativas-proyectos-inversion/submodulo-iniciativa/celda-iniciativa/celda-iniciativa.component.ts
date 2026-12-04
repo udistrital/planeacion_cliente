@@ -1,17 +1,11 @@
 import { Component, HostBinding, Input } from '@angular/core';
 import { Datos, NodoDefinicion } from '../../utils';
-import {
-  calcularNumero,
-  claseDe,
-  ContextoFormulario,
-  esExigido,
-  formatearNumero,
-  marcarCasilla,
-  OpcionReferencia,
-  opcionesDeReferencia,
-  rutaCampo,
-  textoTraido,
-} from '../../utils/formulario.utils';
+import { calcularNumero } from '../../utils/calculados.utils';
+import { esExigido, marcarCasilla } from '../../utils/campos.utils';
+import { opcionesDeReferencia, OpcionReferencia } from '../../utils/filas.utils';
+import { claseDe, ContextoFormulario, formatearNumero } from '../../utils/formulario.utils';
+import { rutaCampo } from '../../utils/rutas.utils';
+import { textoTraido } from '../../utils/traidos.utils';
 
 /**
  * Un campo editado dentro de una celda de tabla, según su tipo: texto, número, catálogo, casilla o

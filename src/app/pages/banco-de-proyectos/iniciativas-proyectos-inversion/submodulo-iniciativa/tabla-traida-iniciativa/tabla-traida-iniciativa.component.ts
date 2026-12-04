@@ -1,15 +1,9 @@
 import { Component, Input, OnChanges } from '@angular/core';
 import { IniciativaService } from '../../iniciativa.service';
 import { Datos, NodoDefinicion } from '../../utils';
-import {
-  ContextoFormulario,
-  filasDeRuta,
-  formatearNumero,
-  numeroDeFila,
-  numerosDeLista,
-  textoDeTraido,
-  valorTraidoEnEspejo,
-} from '../../utils/formulario.utils';
+import { filasDeRuta, numeroDeFila, numerosDeLista } from '../../utils/filas.utils';
+import { ContextoFormulario, formatearNumero } from '../../utils/formulario.utils';
+import { textoDeTraido, valorTraidoEnEspejo } from '../../utils/traidos.utils';
 
 /** Fila del resumen: su número y lo que trae cada columna. */
 export interface FilaTraida {

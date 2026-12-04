@@ -266,7 +266,8 @@ describe('TablaJerarquicaIniciativaComponent', () => {
     montar([{ id: 'r-1', origen: 'est' }, { id: 'r-2', origen: 'aul' }], { claveSubmodulo: 'objetivos', relacionadas }, resultados);
 
     expect(textos('td.origen')).toEqual(['Estudiantes *', 'Aulas']);
-    expect(Array.from(elemento.querySelectorAll('textarea')).map((c) => c.getAttribute('placeholder'))).toEqual(['Obligatorio', 'Si aplica']);
+    const placeholders = Array.from(elemento.querySelectorAll('textarea')).map((c) => c.getAttribute('placeholder'));
+    expect(placeholders).toEqual(['Obligatorio', 'Si aplica']);
   });
 
   it('en un espejo de catálogo, la fila «Otro» pide cuál dentro de la celda del elemento', () => {
@@ -357,7 +358,7 @@ describe('TablaJerarquicaIniciativaComponent', () => {
     expect(filas[0].objetivo_especifico).toBeNull();
   }));
 
-  it('marca varias sedes de un resultado en una lista de opciones con casilla que se abre debajo y se cierra al hacer clic afuera', fakeAsync(() => {
+  it('marca varias sedes de un resultado en una lista con casillas que se abre debajo y se cierra al hacer clic afuera', fakeAsync(() => {
     const servicio = TestBed.inject(IniciativaService) as any;
     servicio.catalogo = () => of([
       { codigo: '10', nombre: 'Sede Macarena A' },

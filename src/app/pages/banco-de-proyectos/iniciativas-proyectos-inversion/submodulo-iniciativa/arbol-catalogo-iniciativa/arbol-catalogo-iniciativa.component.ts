@@ -5,7 +5,9 @@ import { forkJoin, Subscription } from 'rxjs';
 import Swal from 'sweetalert2';
 import { IniciativaService, mensajeDeError } from '../../iniciativa.service';
 import { Datos, ItemCatalogo, NodoDefinicion } from '../../utils';
-import { cadenaDeCatalogos, ContextoFormulario, rutaCampo } from '../../utils/formulario.utils';
+import { cadenaDeCatalogos } from '../../utils/disposicion.utils';
+import { ContextoFormulario } from '../../utils/formulario.utils';
+import { rutaCampo } from '../../utils/rutas.utils';
 
 /** Íconos de la columna Armonizar, los mismos de la armonización de Formulación (plan/arbol). */
 export const ARMONIZADO = 'done';

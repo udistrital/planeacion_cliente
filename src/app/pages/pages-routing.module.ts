@@ -282,15 +282,15 @@ const routes: Routes = [{
       ]
     },
     {
-      path: 'iniciativas-inversion',
+      path: 'iniciativas-proyectos-inversion',
       component: ListadoIniciativasComponent,
     },
     {
-      path: 'iniciativas-inversion/:id',
+      path: 'iniciativas-proyectos-inversion/:id',
       component: VistaIniciativaComponent,
     },
     {
-      path: 'iniciativas-inversion/:id/submodulo/:clave',
+      path: 'iniciativas-proyectos-inversion/:id/submodulo/:clave',
       component: SubmoduloIniciativaComponent,
     },
     {

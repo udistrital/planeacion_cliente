@@ -1,6 +1,8 @@
 import { Component, Input, OnChanges } from '@angular/core';
 import { Datos, ElementoClave, GrupoColumnas, NodoDefinicion } from '../../utils';
-import { columnasDe, ContextoFormulario, rutaCampo, totalColumna, totalFila } from '../../utils/formulario.utils';
+import { columnasDe, totalColumna, totalFila } from '../../utils/calculados.utils';
+import { ContextoFormulario } from '../../utils/formulario.utils';
+import { rutaCampo } from '../../utils/rutas.utils';
 
 /** Matriz numérica (p. ej. población por grupo de edad y característica) con totales. */
 @Component({

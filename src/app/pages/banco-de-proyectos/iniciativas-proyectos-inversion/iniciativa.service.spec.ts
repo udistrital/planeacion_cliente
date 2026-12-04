@@ -25,20 +25,24 @@ describe('IniciativaService', () => {
     const resultado = await forkJoin({ resumen: servicio.resumen('p1'), submodulo: servicio.submodulo('p1', 'nombre') }).toPromise();
 
     expect(resultado).toEqual({
-      resumen: { ruta: 'iniciativa-inversion/iniciativas/p1?usuario=1020&roles=JEFE_DEPENDENCIA%2CASISTENTE_PLANEACION' },
-      submodulo: { ruta: 'iniciativa-inversion/iniciativas/p1/submodulos/nombre' },
+      resumen: { ruta: 'iniciativa-proyecto-inversion/iniciativas/p1?usuario=1020&roles=JEFE_DEPENDENCIA%2CASISTENTE_PLANEACION' },
+      submodulo: { ruta: 'iniciativa-proyecto-inversion/iniciativas/p1/submodulos/nombre' },
     } as any);
   });
 
+  it('pide el reporte sin el actor, como un submódulo', async () => {
+    expect(await servicio.reporte('p1').toPromise()).toEqual({ ruta: 'iniciativa-proyecto-inversion/iniciativas/p1/reporte' } as any);
+  });
+
   it('pide las unidades al mid con el documento del usuario', async () => {
-    expect(await servicio.unidadesDelUsuario().toPromise()).toEqual({ ruta: 'iniciativa-inversion/unidades/1020' } as any);
+    expect(await servicio.unidadesDelUsuario().toPromise()).toEqual({ ruta: 'iniciativa-proyecto-inversion/unidades/1020' } as any);
   });
 
   it('manda el actor en el cuerpo de las escrituras y usa el último segmento de la ruta como id', async () => {
     const guardada: any = await servicio.guardarSubmodulo('p1', 'problematica', 3, {}).toPromise();
 
     expect(guardada).toEqual({
-      ruta: 'iniciativa-inversion/iniciativas/p1/submodulos',
+      ruta: 'iniciativa-proyecto-inversion/iniciativas/p1/submodulos',
       id: 'problematica',
       cuerpo: { version: 3, datos: {}, ...actor },
     });
@@ -49,7 +53,7 @@ describe('IniciativaService', () => {
     const referencia: any = await servicio.subirDocumento('p1', 'anexos', solicitud).toPromise();
 
     expect(referencia).toEqual({
-      ruta: 'iniciativa-inversion/iniciativas/p1/submodulos/anexos/documentos',
+      ruta: 'iniciativa-proyecto-inversion/iniciativas/p1/submodulos/anexos/documentos',
       cuerpo: { ...solicitud, ...actor },
     });
   });
@@ -58,7 +62,7 @@ describe('IniciativaService', () => {
     const aprobada: any = await servicio.aprobarSubmodulo('p1', 'nombre', 2).toPromise();
 
     expect(aprobada).toEqual({
-      ruta: 'iniciativa-inversion/iniciativas/p1/submodulos/nombre',
+      ruta: 'iniciativa-proyecto-inversion/iniciativas/p1/submodulos/nombre',
       id: 'revision',
       cuerpo: { version: 2, ...actor },
     });
@@ -69,7 +73,7 @@ describe('IniciativaService', () => {
     const retractacion: any = await servicio.ejecutarAccion('p1', 'retractar-rechazo').toPromise();
 
     expect(rechazo).toEqual({
-      ruta: 'iniciativa-inversion/iniciativas/p1/acciones',
+      ruta: 'iniciativa-proyecto-inversion/iniciativas/p1/acciones',
       id: 'rechazar',
       cuerpo: { motivo: 'No cumple.', ...actor },
     });
