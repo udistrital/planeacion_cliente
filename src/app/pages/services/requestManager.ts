@@ -16,26 +16,27 @@ import { retry } from 'rxjs/operators';
   providedIn: 'root',
 })
 export class RequestManager {
-  private headerSubject = new BehaviorSubject({});
-  public header$ = this.headerSubject.asObservable();
+  /** Emite una vez a quien se suscribe y no completa: cada petición sale al suscribirse a ella. */
+  private readonly disparo$ = new BehaviorSubject<void>(undefined);
 
-  constructor(private http: HttpClient, private errManager: HttpErrorManager) {
-    this.updateHeaderToken();
-  }
+  constructor(private http: HttpClient, private errManager: HttpErrorManager) {}
 
-  updateHeaderToken() {
+  /**
+   * Encabezados con el token guardado en el momento de la petición. Se leen en cada una porque, al
+   * volver del inicio de sesión, este servicio se crea antes de que el token quede guardado.
+   */
+  private opciones() {
     const access_token = localStorage.getItem('access_token');
-    if (access_token) {
-      this.headerSubject.next({
-        headers: new HttpHeaders({
-          Accept: 'application/json',
-          Authorization: `Bearer ${access_token}`,
-        })
-      })
+    if (!access_token) {
+      return {};
     }
+    return {
+      headers: new HttpHeaders({
+        Accept: 'application/json',
+        Authorization: `Bearer ${access_token}`,
+      }),
+    };
   }
-
-
 
   /**
    * Perform a GET http request
@@ -46,9 +47,9 @@ export class RequestManager {
    * @returns Observable<any>
    */
   get(path, endpoint) {
-    return this.header$.pipe(
-      mergeMap(header => {
-        return this.http.get<any>(`${path}${endpoint}`, header).pipe(
+    return this.disparo$.pipe(
+      mergeMap(() => {
+        return this.http.get<any>(`${path}${endpoint}`, this.opciones()).pipe(
           map(
             (res: any) => {
               if (res.hasOwnProperty('Body')) {
@@ -74,9 +75,9 @@ export class RequestManager {
    * @returns Observable<any>
    */
   post(path, endpoint, element) {
-    return this.header$.pipe(
-      mergeMap(header => {
-        return this.http.post<any>(`${path}${endpoint}`, element, header).pipe(
+    return this.disparo$.pipe(
+      mergeMap(() => {
+        return this.http.post<any>(`${path}${endpoint}`, element, this.opciones()).pipe(
           catchError(this.errManager.handleError)
         )
       })
@@ -92,9 +93,9 @@ export class RequestManager {
    * @returns Observable<any>
    */
   put(path, endpoint, element, id) {
-    return this.header$.pipe(
-      mergeMap(header => {
-        return this.http.put<any>(`${path}${endpoint}/${id}`, element, header).pipe(
+    return this.disparo$.pipe(
+      mergeMap(() => {
+        return this.http.put<any>(`${path}${endpoint}/${id}`, element, this.opciones()).pipe(
           catchError(this.errManager.handleError),
         );
       })
@@ -110,9 +111,9 @@ export class RequestManager {
    * @returns Observable<any>
    */
   delete(path, endpoint, id) {
-    return this.header$.pipe(
-      mergeMap(header => {
-        return this.http.delete<any>(`${path}${endpoint}/${id}`, header).pipe(
+    return this.disparo$.pipe(
+      mergeMap(() => {
+        return this.http.delete<any>(`${path}${endpoint}/${id}`, this.opciones()).pipe(
           catchError(this.errManager.handleError),
         );
       })
