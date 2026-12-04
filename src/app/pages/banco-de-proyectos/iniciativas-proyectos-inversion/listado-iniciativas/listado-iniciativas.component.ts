@@ -4,11 +4,12 @@ import { MatPaginator } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { finalize, takeUntil } from 'rxjs/operators';
 import Swal from 'sweetalert2';
 import { Dependencia } from 'src/app/@core/models/dependencia';
 import { ImplicitAutenticationService } from 'src/app/@core/utils/implicit_autentication.service';
 import { mensajeDeError, IniciativaService } from '../iniciativa.service';
+import { ReporteIniciativaService } from '../reporte-iniciativa.service';
 import {
   ACCIONES_SUBMODULO,
   DescripcionAccionSubmodulo,
@@ -25,9 +26,9 @@ import {
 
 /**
  * Listado de iniciativas. El mid decide qué ve cada usuario (la OAP, todas; los demás, las de
- * sus unidades) y qué hace con cada una (formularla, revisarla o consultarla), según su estado,
- * los roles del usuario y las fechas de la unidad. Las unidades del usuario se consultan solo al
- * crear, para elegir con cuál.
+ * sus unidades) y qué hace con cada una (formularla, revisarla o consultarla y, aprobada, ver su
+ * reporte), según su estado, los roles del usuario y las fechas de la unidad. Las unidades del
+ * usuario se consultan solo al crear, para elegir con cuál.
  */
 @Component({
   selector: 'app-listado-iniciativas',
@@ -40,6 +41,8 @@ export class ListadoIniciativasComponent implements OnInit, OnDestroy {
   roles: string[] = [];
   cargando = true;
   creando = false;
+  /** Id de la iniciativa cuyo reporte se está abriendo (si no se generó al aprobarla, el mid lo genera en ese momento). */
+  abriendoReporte: string | null = null;
   /** Unidades del usuario; null mientras no se han consultado. */
   private unidades: Dependencia[] | null = null;
   private readonly destruir$ = new Subject<void>();
@@ -51,6 +54,7 @@ export class ListadoIniciativasComponent implements OnInit, OnDestroy {
     private autenticacion: ImplicitAutenticationService,
     private router: Router,
     private dialogo: MatDialog,
+    private reportes: ReporteIniciativaService,
   ) {
     this.iniciativas.filterPredicate = (fila, filtro) => this.textoDeBusqueda(fila).includes(filtro);
   }
@@ -131,6 +135,15 @@ export class ListadoIniciativasComponent implements OnInit, OnDestroy {
 
   abrir(iniciativaId: string): void {
     this.router.navigate([RUTA_INICIATIVAS, iniciativaId]);
+  }
+
+  /** Abre el reporte de la iniciativa aprobada en el visor, como los anexos. */
+  verReporte(fila: IniciativaListado): void {
+    this.abriendoReporte = fila.id;
+    this.reportes
+      .abrir(fila.id)
+      .pipe(finalize(() => (this.abriendoReporte = null)))
+      .subscribe();
   }
 
   private cargar(): void {

@@ -51,6 +51,10 @@
                             <button mat-icon-button [matTooltip]="ayuda(fila)" [attr.aria-label]="ayuda(fila) + ' ' + fila.nombre" (click)="abrir(fila.id)">
                                 <mat-icon>{{ accionDe(fila).icono }}</mat-icon>
                             </button>
+                            <button *ngIf="fila.ver_reporte" mat-icon-button matTooltip="Ver reporte" [attr.aria-label]="'Ver reporte de ' + fila.nombre"
+                                [disabled]="abriendoReporte === fila.id" (click)="verReporte(fila)">
+                                <mat-icon>picture_as_pdf</mat-icon>
+                            </button>
                         </td>
                     </ng-container>
                     <tr mat-header-row *matHeaderRowDef="columnas"></tr>

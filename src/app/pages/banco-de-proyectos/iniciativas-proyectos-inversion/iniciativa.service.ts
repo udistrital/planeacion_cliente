@@ -15,6 +15,7 @@ import {
   ItemCatalogo,
   IniciativaListado,
   ReferenciaDocumento,
+  ReporteIniciativa,
   ResumenIniciativa,
   SubmoduloConRelacionadas,
   SubmoduloVista,
@@ -79,6 +80,11 @@ export class IniciativaService {
   /** Quiénes reciben la notificación del estado al que llegó la iniciativa (lo decide el mid, por rol). */
   destinatarios(iniciativaId: string): Observable<Destinatarios> {
     return this.obtenerComoActor(`${this.base}/iniciativas/${iniciativaId}/destinatarios`);
+  }
+
+  /** Reporte en PDF de la iniciativa aprobada; si no se generó al aprobarla, el mid lo genera ahora. */
+  reporte(iniciativaId: string): Observable<ReporteIniciativa> {
+    return this.obtenerComoActor(`${this.base}/iniciativas/${iniciativaId}/reporte`);
   }
 
   definicion(iniciativaId: string): Observable<Definicion> {

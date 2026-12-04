@@ -83,7 +83,9 @@
         <span class="ayuda" *ngIf="motivoVisible(accion) as motivo">{{ motivo }}</span>
       </ng-container>
     </div>
-    <div class="botones" *ngIf="accionesDelUsuario.length">
+    <div class="botones" *ngIf="accionesDelUsuario.length || resumen.permisos.ver_reporte">
+      <button *ngIf="resumen.permisos.ver_reporte" mat-raised-button color="primary" [disabled]="abriendoReporte"
+        (click)="verReporte()">{{ abriendoReporte ? 'Abriendo el reporte…' : 'Ver reporte' }}</button>
       <button *ngFor="let accion of accionesDelUsuario" mat-raised-button color="primary"
         [disabled]="procesando || !accion.habilitada" (click)="ejecutar(accion.accion)">{{ acciones[accion.accion].etiqueta }}</button>
     </div>

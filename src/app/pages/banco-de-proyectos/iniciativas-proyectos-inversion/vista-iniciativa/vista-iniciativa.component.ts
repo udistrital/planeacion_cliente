@@ -1,9 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
+import { finalize } from 'rxjs/operators';
 import Swal from 'sweetalert2';
 import { mensajeDeError, IniciativaService } from '../iniciativa.service';
 import { NotificacionesIniciativaService } from '../notificaciones-iniciativa.service';
+import { ReporteIniciativaService } from '../reporte-iniciativa.service';
 import {
   ACCIONES_INICIATIVA,
   ACCIONES_SUBMODULO,
@@ -26,7 +28,8 @@ import { RechazoIniciativaDialogoComponent } from './rechazo-iniciativa-dialogo/
 /**
  * Vista general de la iniciativa: el estado de cada submódulo, agrupados por módulo, y las
  * acciones sobre la iniciativa que el usuario puede ejecutar en su estado. Qué puede hacer lo
- * decide el mid (resumen.permisos); cada cambio de estado se notifica.
+ * decide el mid (resumen.permisos); cada cambio de estado se notifica. Aprobada, se ve su reporte
+ * en PDF.
  */
 @Component({
   selector: 'app-vista-iniciativa',
@@ -39,6 +42,8 @@ export class VistaIniciativaComponent implements OnInit {
   procesando = false;
   /** Clave del submódulo cuyas observaciones se están consultando, para no abrir el modal dos veces. */
   consultandoObservaciones: string | null = null;
+  /** Mientras se pide el reporte (si no se generó al aprobarla, el mid lo genera en ese momento). */
+  abriendoReporte = false;
   private iniciativaId: string;
 
   constructor(
@@ -47,6 +52,7 @@ export class VistaIniciativaComponent implements OnInit {
     private servicio: IniciativaService,
     private notificaciones: NotificacionesIniciativaService,
     private dialogo: MatDialog,
+    private reportes: ReporteIniciativaService,
   ) {}
 
   ngOnInit(): void {
@@ -123,6 +129,15 @@ export class VistaIniciativaComponent implements OnInit {
         Swal.fire({ icon: 'error', title: 'No se pudieron consultar las observaciones', text: mensajeDeError(error) });
       },
     );
+  }
+
+  /** Abre el reporte de la iniciativa aprobada en el visor, como los anexos. */
+  verReporte(): void {
+    this.abriendoReporte = true;
+    this.reportes
+      .abrir(this.iniciativaId)
+      .pipe(finalize(() => (this.abriendoReporte = false)))
+      .subscribe();
   }
 
   volver(): void {

@@ -218,6 +218,8 @@ export interface IniciativaListado {
   accion: AccionSubmodulo;
   /** El usuario tendría algo que hacer en este estado, pero hoy no hay fechas habilitadas para la unidad. */
   fuera_de_fechas: boolean;
+  /** Abre el reporte en PDF (cuando está aprobada). */
+  ver_reporte: boolean;
   fecha_creacion: string;
 }
 
@@ -262,8 +264,20 @@ export interface Permisos {
   observar: boolean;
   /** Da el veredicto «Aprobado» a los submódulos (la OAP, cuando revisa). */
   aprobar_submodulos: boolean;
+  /** Abre el reporte en PDF (quien consulta la iniciativa, cuando está aprobada). */
+  ver_reporte: boolean;
   /** Acciones de su carril en este estado, habilitadas o con el motivo por el que no. */
   acciones: AccionDisponible[];
+}
+
+/**
+ * Reporte en PDF de la iniciativa aprobada, con todo lo diligenciado: lo genera el mid al aprobarla y
+ * queda en el gestor documental.
+ */
+export interface ReporteIniciativa {
+  /** Identificador del archivo en el gestor documental, con el que se pide. */
+  enlace: string;
+  nombre: string;
 }
 
 export interface AccionDisponible {
