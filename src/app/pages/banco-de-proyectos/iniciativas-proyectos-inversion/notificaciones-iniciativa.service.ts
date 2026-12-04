@@ -17,11 +17,12 @@ import {
 
 /**
  * Notifica los cambios de estado de una iniciativa a quien le toca actuar o a quien le afectan: el
- * mid dice quiénes son, por rol, y NOTIFICACIONES, el texto y si lleva correo. Usa el mismo mecanismo
- * de Formulación y Seguimiento (Notificaciones: Parámetros, notificaciones_crud, el WebSocket de
- * notificacion_mid y el correo con plantillas de SES). La notificación en el sistema y el correo van
- * por separado: si uno falla, el otro sale igual. Las notificaciones son además el registro de quién
- * cambió el estado y cuándo.
+ * mid dice quiénes son, por rol, y NOTIFICACIONES, el texto y si lleva correo. La campana usa el mismo
+ * mecanismo de Formulación y Seguimiento (Notificaciones: Parámetros, notificaciones_crud y el
+ * WebSocket de notificacion_mid); el correo, con plantillas de SES, solo lo envían las iniciativas.
+ * A quién llega cada uno lo deciden CORREO_PRUEBAS y NOTIFICACIONES_HABILITADAS. La notificación en
+ * el sistema y el correo van por separado: si uno falla, el otro sale igual. Las notificaciones son
+ * además el registro de quién cambió el estado y cuándo.
  */
 @Injectable({
   providedIn: 'root',
@@ -57,8 +58,8 @@ export class NotificacionesIniciativaService {
   }
 
   /**
-   * Publica la notificación en el sistema (la campana) y avisa en tiempo real. Con CORREO_PRUEBAS
-   * en el environment, y siempre en local, va solo a quien hizo el cambio.
+   * Publica la notificación en el sistema (la campana) y avisa en tiempo real. Con CORREO_PRUEBAS en
+   * el environment, o sin NOTIFICACIONES_HABILITADAS, va solo a quien hizo el cambio.
    */
   private async publicar(
     cambio: CambioDeEstado,
@@ -67,7 +68,7 @@ export class NotificacionesIniciativaService {
     remitente: string,
     destinatarios: string[],
   ): Promise<void> {
-    const documentos = documentosDestino(destinatarios, remitente, environment.CORREO_PRUEBAS, environment.production);
+    const documentos = documentosDestino(destinatarios, remitente, environment.CORREO_PRUEBAS, environment.NOTIFICACIONES_HABILITADAS);
     if (documentos.length === 0) {
       console.warn('La notificación de la iniciativa no tiene destinatarios: el mid no encontró a quién le toca.');
       return;
@@ -100,11 +101,11 @@ export class NotificacionesIniciativaService {
   }
 
   /**
-   * Manda el correo con la plantilla SISGPLAN_PLANTILLA_<código> de SES, como Formulación. Con
-   * CORREO_PRUEBAS en el environment, va solo a ese correo; sin él, en local no se envía.
+   * Manda el correo con la plantilla SISGPLAN_PLANTILLA_<código> de SES. Con CORREO_PRUEBAS en el
+   * environment, va solo a ese correo; sin él, solo sale con NOTIFICACIONES_HABILITADAS.
    */
   private async enviarCorreo(cambio: CambioDeEstado, codigo: string, nombreUnidad: string, correos: string[]): Promise<void> {
-    const para = correosDestino(correos, environment.CORREO_PRUEBAS, environment.production);
+    const para = correosDestino(correos, environment.CORREO_PRUEBAS, environment.NOTIFICACIONES_HABILITADAS);
     if (para.length === 0) {
       return;
     }

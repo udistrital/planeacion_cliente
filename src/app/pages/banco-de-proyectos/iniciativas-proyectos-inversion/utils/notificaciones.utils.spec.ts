@@ -71,7 +71,7 @@ describe('notificaciones.utils', () => {
     expect(JSON.stringify(datos)).not.toContain('\\');
   });
 
-  it('con correo de pruebas va solo a él; sin él, a los destinatarios desplegado y a nadie en local', () => {
+  it('con correo de pruebas va solo a él, aun habilitadas; sin él, a los destinatarios si están habilitadas y si no a nadie', () => {
     const destinatarios = ['jefe@udistrital.edu.co', 'asistente@udistrital.edu.co'];
     expect(correosDestino(destinatarios, ' pruebas@correo.com ', true)).toEqual(['pruebas@correo.com']);
     expect(correosDestino([], 'pruebas@correo.com', false)).toEqual(['pruebas@correo.com']);
@@ -79,7 +79,7 @@ describe('notificaciones.utils', () => {
     expect(correosDestino(destinatarios, '', false)).toEqual([]);
   });
 
-  it('la notificación en el sistema, con correo de pruebas o en local, va solo a quien hizo el cambio; desplegado sin él, a los destinatarios', () => {
+  it('la notificación en el sistema, con correo de pruebas o sin habilitarlas, va solo a quien hizo el cambio; habilitadas y sin él, a los destinatarios', () => {
     const destinatarios = ['1010', '2020'];
     expect(documentosDestino(destinatarios, ' 3030 ', 'pruebas@correo.com', true)).toEqual(['3030']);
     expect(documentosDestino(destinatarios, '3030', '', false)).toEqual(['3030']);

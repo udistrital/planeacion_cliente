@@ -20,13 +20,10 @@ export class Notificaciones {
     ASUNTO: "Sin asunto"
   }
 
-  defaultTemplate = { NOMBRE_UNIDAD: "XXXX", NOMBRE_PLAN: "XXXX", VIGENCIA: "XXXX" }
-  readonly CORREO: any = {
+  // Correo de las iniciativas de inversión (NotificacionesIniciativaService); Formulación y Seguimiento solo notifican en el sistema
+  readonly CORREO = {
     CORREO_BASE: "notificacion_sisgplan@udistrital.edu.co",
-    TERMINACION_CORREO: "@udistrital.edu.co",
     INICIO_PLANTILLA: "SISGPLAN_PLANTILLA",
-    PLANTILLA_DEFECTO_FORMULACION : this.defaultTemplate,
-    PLANTILLA_DEFECTO_SEGUIMIENTO : {...this.defaultTemplate, TRIMESTRE: "XXXX"}
   }
   
   constructor(
@@ -127,7 +124,7 @@ export class Notificaciones {
     return notificaciones.Data;
   }
 
-  // Enviar correos
+  // Enviar correos (solo los usan las iniciativas de inversión)
   async enviarCorreos(data: any): Promise<any[]> {
     const notificaciones: any = await new Promise((resolve, reject) => {
       this.request.post(environment.NOTIFICACION_MID, 'email/enviar_templated_email/', data)
@@ -184,33 +181,8 @@ export class Notificaciones {
     };
   }
 
-  // Constuir el body del correo
-  getBodyCorreo(data: any) {
-    const cod_modulo = data.codigo[0]
-    let { codigo, correos, nombre_unidad, nombre_plan, nombre_vigencia } = data;
-
-    let dataPlantilla = {
-      NOMBRE_UNIDAD: nombre_unidad,
-      NOMBRE_PLAN: nombre_plan,
-      VIGENCIA: nombre_vigencia
-    }
-
-    if (cod_modulo === "S") {
-      dataPlantilla["TRIMESTRE"] = data.trimestre;
-    }
-    
-    return {
-      Source: this.CORREO.CORREO_BASE,
-      Template: `${this.CORREO.INICIO_PLANTILLA}_${codigo}`,
-      Destinations: [{
-        Destination: { ToAddresses: correos },
-        ReplacementTemplateData: dataPlantilla
-      }],
-      DefaultTemplateData: codigo[0] == "F" ? this.CORREO.PLANTILLA_DEFECTO_FORMULACION : this.CORREO.PLANTILLA_DEFECTO_SEGUIMIENTO
-    }
-  }
-
-  async enviarNotificacion(datosBandera: any) {    
+  // Notificación en el sistema (la campana) de Formulación y Seguimiento; no lleva correo
+  async enviarNotificacion(datosBandera: any) {
     // Obtener plantilla de la notificación por codigo de abreviación
     let plantilla = await this.getPlantilla(datosBandera.codigo);
 
@@ -241,21 +213,15 @@ export class Notificaciones {
           dependencias += "|11"; // Id dependencia planeacion
         }
 
-        // Obtener los documentos y correos de los usuarios destino
+        // Obtener los documentos de los usuarios destino
         const usuarios = await this.getUsuariosDestino(dependencias, idsCargos);
         let documentos: string[] = [];
-        let correos: string[] = [];
         for (let i = 0; i < usuarios.length; i++) {
           const usuario = usuarios[i];
           if (Object.keys(usuario).length > 0 && usuario.TerceroPrincipalId.Id) {
             const datos = await this.getDatosIdentificacion(usuario.TerceroPrincipalId.Id);
             if (Object.keys(datos).length > 0 && typeof datos.Numero === "string" && datos.Numero !== "") {
               documentos.push(datos.Numero);
-            }
-
-            const correo = usuario.TerceroPrincipalId.UsuarioWSO2;
-            if (correo.endsWith(this.CORREO.TERMINACION_CORREO)) {
-              correos.push(correo);
             }
           }
         }
@@ -279,13 +245,8 @@ export class Notificaciones {
 
         // Enviar notificaciones a notificacion_mid por WebSocket (uso de tiempo real)
         if (this.socket$) {
-          this.socket$.next(notificaciones); 
+          this.socket$.next(notificaciones);
         }
-
-        // Enviar notificaciones por correo
-        let dataCorreo = { ...datosBandera, correos}
-        const bodyCorreo = this.getBodyCorreo(dataCorreo);
-        await this.enviarCorreos(bodyCorreo);
 
       } catch (error) {
         console.error('Error al publicar notificación:', error);

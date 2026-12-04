@@ -58,24 +58,24 @@ export function datosDeCorreo(cambio: CambioDeEstado, nombreUnidad: string): { [
 }
 
 /**
- * A quién va el correo. Con un correo de pruebas, solo a él. Sin él, en un ambiente desplegado a
- * los destinatarios, y en local a nadie, para que una prueba no les escriba a personas reales.
+ * A quién va el correo. Con un correo de pruebas, solo a él, aunque las notificaciones estén
+ * habilitadas. Sin él, a los destinatarios si están habilitadas; si no, a nadie.
  */
-export function correosDestino(destinatarios: string[], correoPruebas: string, desplegado: boolean): string[] {
+export function correosDestino(destinatarios: string[], correoPruebas: string, habilitadas: boolean): string[] {
   const pruebas = (correoPruebas || '').trim();
   if (pruebas) {
     return [pruebas];
   }
-  return desplegado ? destinatarios : [];
+  return habilitadas ? destinatarios : [];
 }
 
 /**
- * A quién va la notificación en el sistema (por documento). Con un correo de pruebas, y siempre en
- * local, solo a quien hizo el cambio, para que una prueba no les llegue a personas reales. Sin él,
- * en un ambiente desplegado, a los destinatarios.
+ * A quién va la notificación en el sistema (por documento). Con un correo de pruebas, o sin las
+ * notificaciones habilitadas, solo a quien hizo el cambio: queda como registro y no les llega a
+ * otras personas. Habilitadas y sin correo de pruebas, a los destinatarios.
  */
-export function documentosDestino(destinatarios: string[], actor: string, correoPruebas: string, desplegado: boolean): string[] {
-  if ((correoPruebas || '').trim() || !desplegado) {
+export function documentosDestino(destinatarios: string[], actor: string, correoPruebas: string, habilitadas: boolean): string[] {
+  if ((correoPruebas || '').trim() || !habilitadas) {
     const propio = (actor || '').trim();
     return propio ? [propio] : [];
   }
