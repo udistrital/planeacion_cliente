@@ -1,11 +1,11 @@
 <mat-card class="card-oas">
   <mat-card-header>
-    <mat-card-title>Definición de fechas para el proceso de iniciativas de inversión</mat-card-title>
+    <mat-card-title>Definición de fechas para el proceso de iniciativas para proyectos de inversión</mat-card-title>
   </mat-card-header>
   <mat-card-content>
     <form [formGroup]="formFechas">
       <div class="container-border">
-        <h2 class="titulo">Iniciativas de inversión</h2>
+        <h2 class="titulo">Iniciativas para proyectos de inversión</h2>
         <mat-form-field appearance="fill" [style.width.%]="100">
           <mat-label id="tipo-input-label">Seleccione el proceso</mat-label>
           <mat-select (selectionChange)="onChangeProceso($event.value)" [formControl]="selectTipo">

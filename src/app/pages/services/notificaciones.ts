@@ -20,7 +20,7 @@ export class Notificaciones {
     ASUNTO: "Sin asunto"
   }
 
-  // Correo de las iniciativas de inversión (NotificacionesIniciativaService); Formulación y Seguimiento solo notifican en el sistema
+  // Correo de las iniciativas para proyectos de inversión (NotificacionesIniciativaService); Formulación y Seguimiento solo notifican en el sistema
   readonly CORREO = {
     CORREO_BASE: "notificacion_sisgplan@udistrital.edu.co",
     INICIO_PLANTILLA: "SISGPLAN_PLANTILLA",
@@ -122,7 +122,7 @@ export class Notificaciones {
     return notificaciones.Data;
   }
 
-  // Enviar correos (solo los usan las iniciativas de inversión)
+  // Enviar correos (solo los usan las iniciativas para proyectos de inversión)
   async enviarCorreos(data: any): Promise<any[]> {
     const notificaciones: any = await new Promise((resolve, reject) => {
       this.request.post(environment.NOTIFICACION_MID, 'email/enviar_templated_email/', data)
@@ -257,7 +257,7 @@ export class Notificaciones {
     if (notificacion.metadatos) {
       const { modulo, nombre_plan, nombre_unidad, nombre_vigencia } = notificacion.metadatos;
 
-      // Las de iniciativas de inversión traen el id de la iniciativa: se abre su vista general
+      // Las de iniciativas para proyectos de inversión traen el id de la iniciativa: se abre su vista general
       if (modulo === MODULO_NOTIFICACION && notificacion.metadatos.iniciativa_id) {
         setTimeout(() => this.router.navigate([RUTA_INICIATIVAS, notificacion.metadatos.iniciativa_id]), 50);
         return;

@@ -27,7 +27,7 @@ export const environment = {
     NOTIFICACION_MID: "https://autenticacion.portaloas.udistrital.edu.co/apioas/notificacion_mid/v1/",
     NOTIFICACION_MID_WS: "wss://pruebasapi.intranetoas.udistrital.edu.co:8527/v1/ws",
     NOTIFICACIONES_CRUD: "https://autenticacion.portaloas.udistrital.edu.co/apioas/notificaciones_crud/",
-    // Iniciativas de inversión. true: los correos y la notificación en el sistema van a los destinatarios reales. false: no sale correo y la notificación en el sistema va solo a quien hizo el cambio. Formulación y Seguimiento no envían correo.
+    // Iniciativas para proyectos de inversión. true: los correos y la notificación en el sistema van a los destinatarios reales. false: no sale correo y la notificación en el sistema va solo a quien hizo el cambio. Formulación y Seguimiento no envían correo.
     NOTIFICACIONES_HABILITADAS: false,
     // Correo de pruebas: si tiene una dirección, los correos de iniciativas van solo a ella y la notificación en el sistema solo a quien hizo el cambio, aunque NOTIFICACIONES_HABILITADAS sea true.
     CORREO_PRUEBAS: "iniciativas_sisgplan@yopmail.com",

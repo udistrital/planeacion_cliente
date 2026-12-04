@@ -65,7 +65,7 @@ import { environment } from './environments/environment';
 //           { Nombre: "Evaluación Proyectos de Inversión", Icono: "done_all", Url: "pages/proyectos-macro/evaluacion-proyecto", TipoOpcion: "Menú", Opciones: null },
 //           { Nombre: "Generación de reportes", Icono: "view_list", Url: "pages/proyectos-macro/reporte-proyecto", TipoOpcion: "Menú", Opciones: null }
 //       ] },
-//       { Nombre: "Banco de iniciativas de inversión institucionales", Icono: "view_list", Url: null, TipoOpcion: "Menú", Opciones: [
+//       { Nombre: "Banco de iniciativas para proyectos de inversión institucionales", Icono: "view_list", Url: null, TipoOpcion: "Menú", Opciones: [
 //           { Nombre: "Consulta Proyectos de Inversión Inscritos", Icono: "search", Url: "pages/banco-inicaitivas/consultar-subproyecto", TipoOpcion: "Menú", Opciones: null },
 //           { Nombre: "Formulación SubProyecto de Inversión", Icono: "forward", Url: "pages/banco-inicaitivas/formular-subproyecto", TipoOpcion: "Menú", Opciones: null },
 //           { Nombre: "Seguimiento SubProyectos de Inversión", Icono: "find_in_page", Url: "pages/banco-inicaitivas/seguimiento-subproyecto", TipoOpcion: "Menú", Opciones: null },

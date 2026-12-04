@@ -1,5 +1,5 @@
 /**
- * Modelos de las iniciativas de inversión. Siguen el contrato del API
+ * Modelos de las iniciativas para proyectos de inversión. Siguen el contrato del API
  * /v1/iniciativa-inversion del mid (helpers/iniciativaInversionHelper/modelo.go).
  * El sobre de respuesta es DataRequest y la unidad es Dependencia (@core/models).
  */

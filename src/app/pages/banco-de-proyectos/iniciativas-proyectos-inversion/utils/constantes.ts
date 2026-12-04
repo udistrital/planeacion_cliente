@@ -172,7 +172,7 @@ export const ACCIONES_INICIATIVA: { [accion in AccionIniciativa]: DescripcionAcc
  * Notificación de cada cambio de estado, por el código del estado al que llega la iniciativa (la
  * retractación del rechazo tiene la suya): el texto en el sistema, con [INICIATIVA], [UNIDAD] y
  * [MOTIVO] por reemplazar, y el código de su plantilla de correo (SISGPLAN_PLANTILLA_<código> en
- * SES; sus textos están en docs/Plantillas de correo - Iniciativas de inversión.json). A quién va lo
+ * SES; sus textos están en docs/Plantillas de correo - Iniciativas para proyectos de inversión.json). A quién va lo
  * decide el mid, por rol: solo a quien le toca actuar o a quien le afecta, para no llenar de correos
  * a nadie. El inicio de la revisión de la OAP va sin correo: queda en el sistema como registro de
  * quién la tomó y cuándo. Los estados que no están aquí no se notifican.
@@ -209,7 +209,7 @@ export const NOTIFICACIONES: { [estadoOAccion: string]: DescripcionNotificacion 
 };
 
 /** Asunto de las notificaciones de iniciativas. */
-export const ASUNTO_NOTIFICACION = 'Iniciativas de inversión';
+export const ASUNTO_NOTIFICACION = 'Iniciativas para proyectos de inversión';
 
 /** Módulo en los metadatos de la notificación: con él, la notificación abre la iniciativa. */
 export const MODULO_NOTIFICACION = 'iniciativas';

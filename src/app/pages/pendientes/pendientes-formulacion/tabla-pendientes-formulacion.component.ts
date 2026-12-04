@@ -272,7 +272,7 @@ export class TablaPendientesFormulacionComponent implements OnInit, AfterViewIni
   }
 
   /**
-   * Quita de la lista las plantillas de iniciativas de inversión (IPI_SP), que no se formulan aquí.
+   * Quita de la lista las plantillas de iniciativas para proyectos de inversión (IPI_SP), que no se formulan aquí.
    * Si el tipo no existe en el ambiente o no se puede consultar, la lista queda completa.
    */
   quitarPlantillasIniciativas() {
