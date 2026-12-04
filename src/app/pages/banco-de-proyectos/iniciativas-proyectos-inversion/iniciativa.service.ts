@@ -84,10 +84,7 @@ export class IniciativaService {
     return this.obtenerComoActor(`${this.base}/iniciativas/${iniciativaId}/destinatarios`);
   }
 
-  /**
-   * Reporte en PDF de la iniciativa aprobada; si no se generó al aprobarla, el mid lo genera ahora. No
-   * lleva el actor, como un submódulo: el botón lo muestra ver_reporte del listado y de la vista general.
-   */
+  /** Reporte en PDF de la iniciativa aprobada; si no se generó al aprobarla, el mid lo genera ahora. */
   reporte(iniciativaId: string): Observable<ReporteIniciativa> {
     return this.obtener(`${this.base}/iniciativas/${iniciativaId}/reporte`);
   }
