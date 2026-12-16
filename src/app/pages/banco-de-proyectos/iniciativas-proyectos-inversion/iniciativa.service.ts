@@ -27,8 +27,9 @@ import {
 /**
  * Acceso al API /v1/iniciativa-proyecto-inversion del mid. Devuelve directamente el Data del sobre.
  *
- * Cada petición lleva al actor (documento y todos los roles del usuario): en las consultas va en
- * la URL y en las escrituras, en el cuerpo. El mid decide con él qué puede hacer el usuario.
+ * Quién hace cada petición lo saca el mid del token de la sesión, que RequestManager envía en el
+ * encabezado Authorization; con eso decide qué puede hacer el usuario. Las peticiones no llevan
+ * el usuario ni sus roles.
  */
 @Injectable({
   providedIn: 'root',
@@ -47,7 +48,7 @@ export class IniciativaService {
 
   constructor(private request: RequestManager, private autenticacion: ImplicitAutenticationService) {}
 
-  /** El usuario de la sesión y sus roles. */
+  /** El usuario de la sesión y sus roles, para la pantalla (p. ej. marcar sus propias observaciones). */
   actor(): Observable<Actor> {
     return this.actor$.pipe(take(1));
   }
@@ -66,22 +67,22 @@ export class IniciativaService {
 
   /** Iniciativas que consulta el usuario (la OAP, todas; los demás, las de sus unidades), de la más reciente a la más antigua. */
   iniciativas(): Observable<IniciativaListado[]> {
-    return this.obtenerComoActor(`${this.base}/iniciativas`);
+    return this.obtener(`${this.base}/iniciativas`);
   }
 
   /** Crea la iniciativa con la plantilla vigente, a nombre del usuario y para la unidad indicada. */
   crearIniciativa(dependenciaId: string): Observable<ResumenIniciativa> {
-    return this.enviarComoActor('post', `${this.base}/iniciativas`, { dependencia_id: dependenciaId });
+    return this.enviar('post', `${this.base}/iniciativas`, { dependencia_id: dependenciaId });
   }
 
   /** Vista general de la iniciativa, con lo que el usuario puede hacer con ella. */
   resumen(iniciativaId: string): Observable<ResumenIniciativa> {
-    return this.obtenerComoActor(`${this.base}/iniciativas/${iniciativaId}`);
+    return this.obtener(`${this.base}/iniciativas/${iniciativaId}`);
   }
 
   /** Quiénes reciben la notificación del estado al que llegó la iniciativa (lo decide el mid, por rol). */
   destinatarios(iniciativaId: string): Observable<Destinatarios> {
-    return this.obtenerComoActor(`${this.base}/iniciativas/${iniciativaId}/destinatarios`);
+    return this.obtener(`${this.base}/iniciativas/${iniciativaId}/destinatarios`);
   }
 
   /** Reporte en PDF de la iniciativa aprobada; si no se generó al aprobarla, el mid lo genera ahora. */
@@ -98,7 +99,7 @@ export class IniciativaService {
   }
 
   guardarSubmodulo(iniciativaId: string, clave: string, version: number, datos: Datos): Observable<SubmoduloVista> {
-    return this.enviarComoActor('put', `${this.base}/iniciativas/${iniciativaId}/submodulos/${clave}`, { version, datos });
+    return this.enviar('put', `${this.base}/iniciativas/${iniciativaId}/submodulos/${clave}`, { version, datos });
   }
 
   /**
@@ -107,12 +108,12 @@ export class IniciativaService {
    * estado_iniciativa).
    */
   agregarObservacion(iniciativaId: string, clave: string, texto: string): Observable<SubmoduloVista> {
-    return this.enviarComoActor('post', `${this.base}/iniciativas/${iniciativaId}/submodulos/${clave}/observaciones`, { texto });
+    return this.enviar('post', `${this.base}/iniciativas/${iniciativaId}/submodulos/${clave}/observaciones`, { texto });
   }
 
   /** Veredicto «Aprobado» de la OAP sobre el submódulo (el historial de observaciones se conserva). */
   aprobarSubmodulo(iniciativaId: string, clave: string, version: number): Observable<SubmoduloVista> {
-    return this.enviarComoActor('put', `${this.base}/iniciativas/${iniciativaId}/submodulos/${clave}/revision`, { version });
+    return this.enviar('put', `${this.base}/iniciativas/${iniciativaId}/submodulos/${clave}/revision`, { version });
   }
 
   /**
@@ -120,12 +121,12 @@ export class IniciativaService {
    * devuelve su referencia. No guarda el submódulo: eso lo hace el guardado automático que sigue a la carga.
    */
   subirDocumento(iniciativaId: string, clave: string, solicitud: SolicitudDocumento): Observable<ReferenciaDocumento> {
-    return this.enviarComoActor('post', `${this.base}/iniciativas/${iniciativaId}/submodulos/${clave}/documentos`, solicitud);
+    return this.enviar('post', `${this.base}/iniciativas/${iniciativaId}/submodulos/${clave}/documentos`, solicitud);
   }
 
   /** Cambia el estado de la iniciativa con una acción; rechazar exige el motivo. */
   ejecutarAccion(iniciativaId: string, accion: AccionIniciativa, motivo?: string): Observable<ResumenIniciativa> {
-    return this.enviarComoActor('put', `${this.base}/iniciativas/${iniciativaId}/acciones/${accion}`, motivo ? { motivo } : {});
+    return this.enviar('put', `${this.base}/iniciativas/${iniciativaId}/acciones/${accion}`, motivo ? { motivo } : {});
   }
 
   /** Catálogo completo; se pide una sola vez por nombre y se reutiliza. */
@@ -147,7 +148,7 @@ export class IniciativaService {
 
   /** Habilita el rango de fechas de formulación a las unidades: cada una queda solo en ese rango. */
   habilitarFechasFormulacion(solicitud: SolicitudFechasFormulacion): Observable<unknown[]> {
-    return this.enviarComoActor('put', `${this.base}/fechas-formulacion`, solicitud);
+    return this.enviar('put', `${this.base}/fechas-formulacion`, solicitud);
   }
 
   /** Nombre de un elemento de un catálogo ya cargado; si no está cargado, el código. */
@@ -160,31 +161,16 @@ export class IniciativaService {
     return this.datos<T>(this.request.get(environment.PLANES_MID, ruta));
   }
 
-  /** GET con el actor en la consulta: ?usuario=...&roles=A,B. */
-  private obtenerComoActor<T>(ruta: string): Observable<T> {
-    return this.actor().pipe(
-      switchMap((actor) => {
-        const consulta = `usuario=${encodeURIComponent(actor.usuario)}&roles=${encodeURIComponent(actor.roles.join(','))}`;
-        return this.obtener<T>(`${ruta}?${consulta}`);
-      }),
-    );
-  }
-
   /**
-   * POST o PUT con el actor en el cuerpo. La ruta va completa: RequestManager.put agrega «/id»
-   * al final, así que se le pasa el último segmento como id.
+   * POST o PUT con el cuerpo. La ruta va completa: RequestManager.put agrega «/id» al final, así
+   * que se le pasa el último segmento como id.
    */
-  private enviarComoActor<T>(metodo: 'post' | 'put', ruta: string, cuerpo: object): Observable<T> {
-    return this.actor().pipe(
-      switchMap((actor) => {
-        const conActor = { ...cuerpo, ...actor };
-        if (metodo === 'post') {
-          return this.datos<T>(this.request.post(environment.PLANES_MID, ruta, conActor));
-        }
-        const corte = ruta.lastIndexOf('/');
-        return this.datos<T>(this.request.put(environment.PLANES_MID, ruta.slice(0, corte), conActor, ruta.slice(corte + 1)));
-      }),
-    );
+  private enviar<T>(metodo: 'post' | 'put', ruta: string, cuerpo: object): Observable<T> {
+    if (metodo === 'post') {
+      return this.datos<T>(this.request.post(environment.PLANES_MID, ruta, cuerpo));
+    }
+    const corte = ruta.lastIndexOf('/');
+    return this.datos<T>(this.request.put(environment.PLANES_MID, ruta.slice(0, corte), cuerpo, ruta.slice(corte + 1)));
   }
 
   /**

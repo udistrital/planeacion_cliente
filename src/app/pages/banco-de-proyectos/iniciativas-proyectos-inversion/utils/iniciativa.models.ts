@@ -195,8 +195,8 @@ export interface Observacion {
 }
 
 /**
- * Quien hace la solicitud: su documento y todos sus roles. El mid decide con ellos qué puede hacer
- * (la suma de los carriles de sus roles); IniciativaService lo agrega a cada petición.
+ * El usuario de la sesión: su documento y todos sus roles. Lo usa la pantalla (sus propias
+ * observaciones, quien notifica); el mid los saca del token de la sesión, no de la petición.
  */
 export interface Actor {
   usuario: string;

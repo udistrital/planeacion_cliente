@@ -14,23 +14,22 @@ describe('IniciativaService', () => {
     getRole: () => Promise.resolve(['JEFE_DEPENDENCIA', 'ASISTENTE_PLANEACION']),
     getDocument: () => Promise.resolve('1020'),
   };
-  const actor = { usuario: '1020', roles: ['JEFE_DEPENDENCIA', 'ASISTENTE_PLANEACION'] };
   let servicio: IniciativaService;
 
   beforeEach(() => {
     servicio = new IniciativaService(request as any, autenticacion as any);
   });
 
-  it('completa cada petición para que forkJoin pueda combinarlas, con el actor en la consulta', async () => {
+  it('completa cada petición para que forkJoin pueda combinarlas, sin el usuario ni sus roles en la consulta', async () => {
     const resultado = await forkJoin({ resumen: servicio.resumen('p1'), submodulo: servicio.submodulo('p1', 'nombre') }).toPromise();
 
     expect(resultado).toEqual({
-      resumen: { ruta: 'iniciativa-proyecto-inversion/iniciativas/p1?usuario=1020&roles=JEFE_DEPENDENCIA%2CASISTENTE_PLANEACION' },
+      resumen: { ruta: 'iniciativa-proyecto-inversion/iniciativas/p1' },
       submodulo: { ruta: 'iniciativa-proyecto-inversion/iniciativas/p1/submodulos/nombre' },
     } as any);
   });
 
-  it('pide el reporte sin el actor, como un submódulo', async () => {
+  it('pide el reporte de la iniciativa', async () => {
     expect(await servicio.reporte('p1').toPromise()).toEqual({ ruta: 'iniciativa-proyecto-inversion/iniciativas/p1/reporte' } as any);
   });
 
@@ -38,23 +37,23 @@ describe('IniciativaService', () => {
     expect(await servicio.unidadesDelUsuario().toPromise()).toEqual({ ruta: 'iniciativa-proyecto-inversion/unidades/1020' } as any);
   });
 
-  it('manda el actor en el cuerpo de las escrituras y usa el último segmento de la ruta como id', async () => {
+  it('manda en las escrituras solo los campos de la solicitud y usa el último segmento de la ruta como id', async () => {
     const guardada: any = await servicio.guardarSubmodulo('p1', 'problematica', 3, {}).toPromise();
 
     expect(guardada).toEqual({
       ruta: 'iniciativa-proyecto-inversion/iniciativas/p1/submodulos',
       id: 'problematica',
-      cuerpo: { version: 3, datos: {}, ...actor },
+      cuerpo: { version: 3, datos: {} },
     });
   });
 
-  it('sube un documento en /submodulos/:clave/documentos con la ruta del campo, el nombre, el archivo y el actor', async () => {
+  it('sube un documento en /submodulos/:clave/documentos con la ruta del campo, el nombre y el archivo', async () => {
     const solicitud = { clave: 'otros_anexos.archivo', nombre: 'cotizacion.pdf', archivo: 'JVBERi0=' };
     const referencia: any = await servicio.subirDocumento('p1', 'anexos', solicitud).toPromise();
 
     expect(referencia).toEqual({
       ruta: 'iniciativa-proyecto-inversion/iniciativas/p1/submodulos/anexos/documentos',
-      cuerpo: { ...solicitud, ...actor },
+      cuerpo: solicitud,
     });
   });
 
@@ -64,7 +63,7 @@ describe('IniciativaService', () => {
     expect(aprobada).toEqual({
       ruta: 'iniciativa-proyecto-inversion/iniciativas/p1/submodulos/nombre',
       id: 'revision',
-      cuerpo: { version: 2, ...actor },
+      cuerpo: { version: 2 },
     });
   });
 
@@ -75,8 +74,15 @@ describe('IniciativaService', () => {
     expect(rechazo).toEqual({
       ruta: 'iniciativa-proyecto-inversion/iniciativas/p1/acciones',
       id: 'rechazar',
-      cuerpo: { motivo: 'No cumple.', ...actor },
+      cuerpo: { motivo: 'No cumple.' },
     });
-    expect(retractacion.cuerpo).toEqual(actor);
+    expect(retractacion.cuerpo).toEqual({});
+  });
+
+  it('habilita las fechas de formulación con el rango y las unidades', async () => {
+    const solicitud = { fecha_inicio: '2026-12-01', fecha_fin: '2026-12-15', unidades: [{ Id: '41', Nombre: 'OATI' }] };
+    const habilitadas: any = await servicio.habilitarFechasFormulacion(solicitud).toPromise();
+
+    expect(habilitadas).toEqual({ ruta: 'iniciativa-proyecto-inversion', id: 'fechas-formulacion', cuerpo: solicitud });
   });
 });
