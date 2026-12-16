@@ -311,7 +311,7 @@ export class SubmoduloIniciativaComponent implements OnInit, OnDestroy {
 
   /**
    * Abre el modal de observaciones: se leen todas y, con publicar, se escriben nuevas. Cada
-   * publicación deja el submódulo «Con observaciones» de una vez, sin cambiar la versión. Si la
+   * publicación deja el submódulo «Con observaciones» de una vez y con otra versión. Si la
    * observación es el último veredicto de la OAP, el modal se cierra y la iniciativa se recarga.
    */
   private abrirObservaciones(publicar: boolean): void {
@@ -518,11 +518,12 @@ export class SubmoduloIniciativaComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Tras publicar una observación solo cambian el historial y el estado: los datos del
-   * formulario y la versión se conservan.
+   * Tras publicar una observación cambian el historial, el estado y la versión, que es con la que
+   * sale el próximo veredicto; los datos del formulario se conservan.
    */
   private aplicarObservaciones(vista: SubmoduloVista): void {
-    this.submodulo = { ...this.submodulo, estado: vista.estado, observaciones: vista.observaciones };
+    this.pantalla.version = vista.version;
+    this.submodulo = { ...this.submodulo, estado: vista.estado, observaciones: vista.observaciones, version: vista.version };
     this.actualizarEstadoEnResumen(this.pantalla, vista);
   }
 

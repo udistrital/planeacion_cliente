@@ -103,9 +103,9 @@ export class IniciativaService {
   }
 
   /**
-   * Agrega una observación al historial del submódulo, que queda «Con observaciones»; su versión
-   * no cambia. Si es el último veredicto de la OAP, la iniciativa cambia de estado (va en
-   * estado_iniciativa).
+   * Agrega una observación al historial del submódulo, que queda «Con observaciones» y con otra
+   * versión (la de la respuesta). Si es el último veredicto de la OAP, la iniciativa cambia de
+   * estado (va en estado_iniciativa).
    */
   agregarObservacion(iniciativaId: string, clave: string, texto: string): Observable<SubmoduloVista> {
     return this.enviar('post', `${this.base}/iniciativas/${iniciativaId}/submodulos/${clave}/observaciones`, { texto });
